@@ -1,0 +1,98 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree/wght.css';
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+
+@custom-variant dark {
+  &:where([data-theme='dark'] *, [data-theme='dark']) { @slot; }
+  @media (prefers-color-scheme: dark) { &:where(html:not([data-theme='light']) *, html:not([data-theme='light'])) { @slot; } }
+}
+
+:root {
+  color-scheme: light;
+  --background: #ffffff;
+  --surface: #f5f1f4;
+  --foreground: #22101a;
+  --muted-foreground: #6a5761;
+  --brand: #7a1039;
+  --primary: #7a1039;
+  --primary-foreground: #ffffff;
+  --veil: #f3d3de;
+  --success: #1e5b47;
+  --warning: #8a4b00;
+  --destructive: #b3261e;
+  --input: #8c7a84;
+  --border: #e4dce1;
+  --chart: #a63a63;
+  --shadow-float: 0 12px 40px rgb(34 16 26 / 0.18);
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --background: #000000; --surface: #141114; --foreground: #f7f0f3; --muted-foreground: #b9a8b0; --brand: #f29ab8; --primary: #f29ab8;
+  --primary-foreground: #22101a; --veil: #3a1526; --success: #7cc7a6; --warning: #f0b45a; --destructive: #ff9a8f; --input: #7d6b75;
+  --border: #2c2429; --chart: #c95f86; --shadow-float: 0 0 0 1px #2c2429;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) {
+    color-scheme: dark;
+    --background: #000000; --surface: #141114; --foreground: #f7f0f3; --muted-foreground: #b9a8b0; --brand: #f29ab8; --primary: #f29ab8;
+    --primary-foreground: #22101a; --veil: #3a1526; --success: #7cc7a6; --warning: #f0b45a; --destructive: #ff9a8f; --input: #7d6b75;
+    --border: #2c2429; --chart: #c95f86; --shadow-float: 0 0 0 1px #2c2429;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-brand: var(--brand);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-veil: var(--veil);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-chart: var(--chart);
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', system-ui, sans-serif;
+  --shadow-float: var(--shadow-float);
+}
+@theme {
+  --radius-*: initial;
+  --radius-control: 4px;
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 1rem; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.03em; line-height: 1.05; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  button, [role='button'], label:has(input), summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  ::selection { background: var(--veil); color: var(--foreground); }
+}
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[88rem] px-4 sm:px-6 lg:px-10; }
+  .section { @apply py-20 lg:py-32; }
+  .title { @apply text-4xl sm:text-5xl lg:text-6xl; }
+  .link { @apply font-medium text-brand underline decoration-1 underline-offset-4 hover:decoration-2; }
+  .num { font-variant-numeric: tabular-nums; }
+  .control { @apply h-12 w-full min-w-0 rounded-control border border-input bg-background px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1 disabled:opacity-60 aria-invalid:border-destructive aria-invalid:border-2; }
+  .no-bar { scrollbar-width: none; }
+  .no-bar::-webkit-scrollbar { display: none; }
+}
+@keyframes overlay-in { from { opacity: 0; } }
+@keyframes panel-in { from { opacity: 0; transform: translate(-50%, calc(-50% + 12px)); } }
+@keyframes pop { from { transform: scale(0.6); } }
+@keyframes pulse-soft { 50% { opacity: 0.55; } }
+@utility animate-overlay { animation: overlay-in 180ms ease-out; }
+@utility animate-panel { animation: panel-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@utility animate-pop { animation: pop 250ms ease-out; }
+@utility animate-wait { animation: pulse-soft 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}

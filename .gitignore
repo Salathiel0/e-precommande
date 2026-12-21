@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+server/generated
+server/prisma/*.db*
+server/uploads/*
+!server/uploads/.gitkeep
+backups
+*.log
+server/uploads-test

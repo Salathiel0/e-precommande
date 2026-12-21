@@ -1,0 +1,32 @@
+{
+  "nav": { "dashboard": "概览", "orders": "预订", "products": "商品", "categories": "分类", "clients": "顾客", "testimonials": "评价", "messages": "消息", "shop": "我的店铺", "settings": "我的账户", "site": "查看网站", "menu": "菜单" },
+  "bar": { "sound": "提醒声音", "soundOn": "声音已开启", "soundOff": "声音已关闭" },
+  "dash": {
+    "todo": "上线之前", "todoText": "这些信息在网站上显示为方括号占位。", "todoGo": "完善我的店铺", "m_name": "名称", "m_slogan": "标语", "m_about": "介绍", "m_address": "地址", "m_mapUrl": "地图链接", "m_whatsapp": "WhatsApp 号码", "m_hours": "营业时间", "m_logo": "标志",
+    "pending": "待确认", "pendingHint": "需要处理", "orders": "预订", "ordersHint": "不含已取消", "value": "预订金额", "done": "已取货或已送达金额", "products": "在售商品", "catalogValue": "商品价格总和", "clients": "顾客",
+    "period": "时间范围", "7d": "7 天", "30d": "30 天", "12m": "12 个月", "byDay": "每日预订", "byMonth": "每月预订", "byWeekday": "最繁忙的日子", "byWeekdayHint": "同一时间范围内，按星期统计的预订", "excluded": "不含已取消的预订", "count_other": "{{count}} 个预订",
+    "table": "查看数据", "date": "日期", "day": "星期", "number": "预订数", "noData": "此时间范围内没有预订", "noDataText": "收到第一个预订后会显示在这里。",
+    "top": "预订最多的商品", "week": "7 天", "month": "30 天", "topPeriod": "排行时间范围", "pieces_other": "{{count}} 件", "waiting": "待准备的商品", "waitingHint": "来自待确认的预订", "noWaiting": "没有待处理的内容", "noWaitingText": "所有预订都已回复。"
+  },
+  "orders": { "tell": "通过 WhatsApp 通知", "msg_CONFIRMEE": "你好 {{name}}，这里是{{shop}}。你的预订 {{number}} 已确认。详情：{{link}}", "msg_PRETE_RETRAIT": "你好 {{name}}，这里是{{shop}}。你的预订 {{number}} 已备好，可以到店领取。详情：{{link}}", "msg_PRETE_LIVRAISON": "你好 {{name}}，这里是{{shop}}。你的预订 {{number}} 已备好，等待配送。详情：{{link}}", "msg_TERMINEE": "你好 {{name}}，这里是{{shop}}。感谢你的预订 {{number}}。欢迎在账户中留下评价。", "msg_ANNULEE": "你好 {{name}}，这里是{{shop}}。你的预订 {{number}} 已取消。如有疑问，请在此留言。", "ready": "告知顾客的日期：{{date}}",
+    "find": "搜索", "search": "编号、顾客、商品…", "status": "状态", "mode": "方式", "from": "从", "to": "到", "all": "全部", "reset": "清除筛选", "empty": "没有预订", "emptyText": "没有符合这些条件的预订。", "emptyNone": "顾客的预订会显示在这里，并有提醒。", "number": "编号", "client": "顾客", "received": "收到时间", "when": "取货或送货", "RETRAIT": "取货", "LIVRAISON": "送货", "page": "第 {{page}} 页，共 {{pages}} 页",
+    "back": "全部预订", "contact": "联系顾客", "to_CONFIRMEE": "确认", "to_PRETE_RETRAIT": "可到店取货", "to_PRETE_LIVRAISON": "可以送货", "to_TERMINEE_RETRAIT": "标为已取货", "to_TERMINEE_LIVRAISON": "标为已送达", "to_ANNULEE": "取消预订", "changed": "状态已更新，顾客已收到通知。",
+    "cancelTitle": "要取消 {{number}} 吗？", "cancelText": "顾客会收到通知。此操作无法撤销。", "history": "历史记录", "by_ADMIN": "由店铺操作", "by_CLIENT": "由顾客操作", "note": "顾客留言", "address": "收货地址", "pickup": "可取货时间", "final": "此预订已结束。",
+    "msg": "Bonjour {{name}}, ici {{shop}}. Je vous écris au sujet de votre précommande {{number}}."
+  },
+  "products": { "prepDays": "备货天数", "prepHint": "顾客会看到预计日期，且不能选择更早的取货时间。", "errorPrep": "请输入 1 到 60 之间的天数。",
+    "add": "添加商品", "edit": "编辑商品", "search": "搜索商品", "empty": "没有商品", "emptyText": "添加第一件商品：照片、名称和价格。", "noMatch": "没有符合搜索的商品。", "name": "名称", "price": "价格（FCFA）", "category": "分类", "description": "描述", "sizes": "尺码", "sizesHint": "用逗号分隔尺码。留空表示均码。", "photos": "照片", "photosHint": "1 至 3 张竖版照片，第一张为封面。JPEG、PNG 或 WebP，最大 8 MB。", "addPhoto": "添加照片", "removePhoto": "移除照片 {{n}}", "movePrev": "将照片 {{n}} 前移", "moveNext": "将照片 {{n}} 后移", "cover": "封面",
+    "active": "在网站上显示", "featured": "精选", "featuredHint": "挂在首页衣架上，最多 5 件。", "featuredCount": "已选 {{count}} / 5 件精选", "hidden": "已隐藏", "errorPhoto": "请至少添加一张照片。", "errorPrice": "请输入大于 0 的数字价格。", "errorCategory": "请选择分类。", "needCategory": "请先创建分类。", "saved": "商品已保存。", "view": "在网站上查看",
+    "deleteTitle": "要删除“{{name}}”吗？", "deleteText": "商品及其照片将被永久删除。", "archiveText": "此商品已有预订。它将从网站下架，并保留在历史记录中。", "deleted": "商品已删除。", "archived": "商品已归档，仍保留在历史记录中。", "ordered_other": "{{count}} 个预订"
+  },
+  "categories": { "add": "添加分类", "edit": "编辑分类", "name": "分类名称", "image": "照片", "imageHint": "显示在首页。", "change": "更换照片", "up": "上移 {{name}}", "down": "下移 {{name}}", "empty": "没有分类", "emptyText": "创建分类后即可归类商品。", "saved": "分类已保存。", "deleteTitle": "要删除“{{name}}”吗？", "deleteEmpty": "此分类为空。", "deleteMove": "此分类中有商品。请选择要移动到的分类。", "replacement": "将商品移动到", "choose": "选择分类", "deleted": "分类已删除。" },
+  "clients": { "search": "姓名、号码或地点", "empty": "没有顾客", "emptyText": "顾客创建账户后会显示在这里。", "noMatch": "没有符合搜索的顾客。", "name": "顾客", "whatsapp": "WhatsApp", "residence": "居住地", "since": "注册日期", "orders": "预订", "value": "金额", "contact": "通过 WhatsApp 联系", "msg": "Bonjour {{name}}, ici {{shop}}.", "back": "全部顾客", "history": "顾客的预订", "noHistory": "还没有预订。", "resetTitle": "忘记密码", "resetText": "创建一个一次性链接，1 小时内有效，然后发送给顾客。", "resetCreate": "创建链接", "resetSend": "通过 WhatsApp 发送", "resetReady": "链接已创建，旧链接已失效。", "resetMsg": "Bonjour {{name}}, voici le lien pour choisir un nouveau mot de passe. Il est valable 1 heure : {{link}}" },
+  "testimonials": { "empty": "没有评价", "emptyText": "顾客可在预订取货或送达后留下评价。评价会出现在这里，由你决定是否显示。", "help": "勾选要在首页显示的评价。", "shown": "已显示 {{shown}} / {{total}} 条。", "show": "在网站上显示", "hide": "不显示", "EN_ATTENTE": "待审核", "PUBLIE": "已显示", "REFUSE": "未显示", "deleteTitle": "要删除此评价吗？", "deleteText": "它将被永久删除。" },
+  "messages": { "lead": "消息会显示在网站上，并发送到已开启通知的顾客手机。", "audience_zero": "目前没有顾客同意接收优惠信息。", "audience_other": "{{count}} 位顾客同意接收优惠信息。", "title": "标题", "text": "内容", "link": "打开的页面", "linkCatalog": "全部商品", "send": "发送消息", "confirmTitle": "要发送此消息吗？", "confirmText_other": "{{count}} 位顾客将收到。消息发出后无法撤回。", "sent_other": "消息已发送给 {{count}} 位顾客。", "required": "请填写标题和内容。" },
+  "shop": { "sizeGuide": "尺码指南", "sizeGuideHint": "身体尺寸，单位为厘米，例如 88 或 84-88。显示在所有有尺码的商品上。", "sizeAdd": "添加尺码", "sizeRemove": "移除尺码 {{name}}",
+    "identity": "店铺形象", "name": "店铺名称", "slogan": "标语", "about": "介绍", "aboutHint": "用几句话讲讲店铺的故事。", "logo": "标志", "logoAdd": "选择标志", "photos": "店铺照片", "photosHint": "最多 6 张，前 3 张显示在首页。",
+    "contact": "地址与联系方式", "whatsapp": "WhatsApp 号码", "whatsappHint": "预订会发送到此号码。", "address": "地址", "mapUrl": "Google 地图链接", "socials": "社交媒体", "socialLabel": "名称，例如 Instagram", "socialUrl": "完整链接", "addSocial": "添加社交账号", "removeSocial": "移除 {{name}}",
+    "hours": "营业时间", "hoursHint": "决定顾客可选的取货时间。", "open": "营业", "opens": "开门时间，{{day}}", "closes": "关门时间，{{day}}", "hoursConfirm": "营业时间准确无误",
+    "colors": "颜色", "colorsHint": "如有需要会自动调整色调，确保浅色和深色模式下都清晰可读。", "siteColor": "网站颜色", "siteColorHint": "链接、衣架和浅色背景", "buttonColor": "按钮颜色", "default": "恢复洛神花色", "preview": "预览", "previewLight": "浅色", "previewDark": "深色", "previewButton": "预订", "previewLink": "查看全部商品", "previewVeil": "浅色背景", "invalid": "请检查以下内容：{{fields}}。", "unsaved": "有未保存的更改"
+  }
+}

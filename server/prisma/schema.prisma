@@ -1,0 +1,189 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// Montants : entiers FCFA. Statuts : texte validé par Zod (voir src/lib/domain.ts).
+// isDemo : données de démonstration, supprimables avec « npm run demo:clear ».
+
+model User {
+  id            Int                @id @default(autoincrement())
+  lastName      String
+  firstName     String
+  whatsapp      String             @unique
+  residence     String             @default("")
+  passwordHash  String
+  role          String             @default("CLIENT")
+  locale        String             @default("fr")
+  tokenVersion  Int                @default(0)
+  prefStatus    Boolean            @default(true)
+  prefNew       Boolean            @default(true)
+  prefPromo     Boolean            @default(false)
+  isDemo        Boolean            @default(false)
+  createdAt     DateTime           @default(now())
+  orders        Order[]
+  notifications Notification[]
+  subscriptions PushSubscription[]
+  testimonials  Testimonial[]
+  resets        PasswordReset[]
+}
+
+model PasswordReset {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  slug     String    @unique
+  image    String?
+  position Int       @default(0)
+  isDemo   Boolean   @default(false)
+  products Product[]
+}
+
+model Product {
+  id          Int            @id @default(autoincrement())
+  name        String
+  slug        String         @unique
+  description String         @default("")
+  price       Int
+  categoryId  Int
+  category    Category       @relation(fields: [categoryId], references: [id])
+  sizes       String         @default("") // format « ,S,M,L, » pour filtrer une taille exacte
+  searchText  String         @default("")
+  featured    Boolean        @default(false)
+  prepDays    Int? // délai de préparation en jours, donné par la boutique
+  active      Boolean        @default(true)
+  archived    Boolean        @default(false)
+  announced   Boolean        @default(false)
+  isDemo      Boolean        @default(false)
+  createdAt   DateTime       @default(now())
+  images      ProductImage[]
+  orderItems  OrderItem[]
+
+  @@index([active, archived, createdAt])
+  @@index([categoryId])
+}
+
+model ProductImage {
+  id        Int     @id @default(autoincrement())
+  productId Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  position  Int     @default(0)
+}
+
+model Order {
+  id             Int                  @id @default(autoincrement())
+  number         String               @unique
+  idempotencyKey String               @unique
+  token          String?              @unique // lien secret du bon de précommande
+  whatsappSentAt DateTime? // envoi automatique réussi
+  userId         Int
+  user           User                 @relation(fields: [userId], references: [id])
+  mode           String
+  pickupAt       DateTime?
+  readyOn        DateTime? // date estimée, figée à l’envoi
+  address        String?
+  note           String?
+  total          Int
+  status         String               @default("EN_ATTENTE")
+  isDemo         Boolean              @default(false)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  items          OrderItem[]
+  history        OrderStatusHistory[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId Int?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  quantity  Int
+  size      String?
+  name      String
+  price     Int
+  image     String?
+  slug      String
+}
+
+model OrderStatusHistory {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    String
+  author    String // CLIENT ou ADMIN
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  message   String
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+}
+
+model PushSubscription {
+  id       Int    @id @default(autoincrement())
+  userId   Int
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint String @unique
+  p256dh   String
+  auth     String
+}
+
+model Testimonial {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  firstName String
+  text      String
+  rating    Int
+  status    String   @default("EN_ATTENTE")
+  createdAt DateTime @default(now())
+}
+
+model ShopSettings {
+  id          Int     @id @default(1)
+  name        String?
+  logo        String?
+  slogan      String?
+  about       String?
+  photos      String  @default("[]")
+  address     String?
+  mapUrl      String?
+  hours       String  @default("{}")
+  hoursSet    Boolean @default(false)
+  whatsapp    String?
+  socials     String  @default("[]")
+  sizeGuide   String  @default("[]")
+  siteColor   String?
+  buttonColor String?
+}
+
+model Counter {
+  key   String @id
+  value Int    @default(0)
+}

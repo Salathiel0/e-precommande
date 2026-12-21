@@ -1,0 +1,75 @@
+{
+  "common": { "optional": "选填", "close": "关闭", "back": "返回", "retry": "重试", "loading": "加载中", "save": "保存", "saved": "已保存。", "toComplete": "待店铺补充的信息", "skip": "跳至正文", "previous": "上一个", "next": "下一个", "total": "合计", "quantity": "数量", "size": "尺码", "remove": "移除", "delete": "删除", "copy": "复制", "copied": "已复制。", "see": "查看" },
+  "shop": { "name": "店铺名称", "address": "店铺地址", "about": "店铺故事，请在“我的店铺”中填写", "phone": "WhatsApp 号码" },
+  "nav": { "favorites": "我的收藏", "main": "主导航", "home": "首页", "catalog": "全部商品", "cart": "购物袋", "cartCount_other": "购物袋，{{count}} 件商品", "account": "账户", "login": "登录", "admin": "店铺后台", "notifications": "通知", "unread_other": "通知，{{count}} 条未读" },
+  "footer": { "visit": "到店看看", "help": "需要帮助？", "shop": "店铺", "legal": "法律声明", "privacy": "隐私", "language": "语言", "theme": "显示模式", "auto": "自动", "light": "浅色", "dark": "深色" },
+  "home": {
+    "giveReview": "写评价",
+    "title": "从衣架上取下你的下一套穿搭", "lead": "在线挑选，几分钟完成预订，然后到店取货或送货上门。",
+    "rail": "精选单品", "pick": "移到前面：{{name}}", "see": "查看商品", "register": "创建账户", "login": "登录", "guest": "以访客身份继续", "browse": "浏览全部商品", "pause": "暂停自动播放", "play": "继续自动播放", "railHint": "左右滑动切换商品",
+    "emptyTitle": "衣架上还没有衣服", "emptyText": "首批商品即将上架。联系店铺，到货时会通知你。",
+    "categories": "从哪里开始？", "items_other": "{{count}} 件商品", "new": "新到商品", "allNew": "查看全部商品",
+    "how": "三个步骤，无需在线付款", "step1": "挑选", "step1Text": "浏览商品，把合适的尺码放入购物袋。随便看看不需要账户。",
+    "step2": "预订", "step2Text": "提交预订。店铺会立即收到，并通过 WhatsApp 回复你。",
+    "step3": "到店取货，或送货上门", "step3Text": "告诉我们你方便到店的时间，或填写收货地址。",
+    "about": "店铺", "hours": "营业时间", "hoursTbc": "营业时间待店铺确认", "closed": "休息", "range": "{{open}} 至 {{close}}", "openMap": "在 Google 地图中打开", "showMap": "显示地图", "mapNote": "地图由 Google 提供。", "whatsapp": "通过 WhatsApp 联系",
+    "testimonials": "回头客怎么说", "rating": "评分：{{rating}} / 5"
+  },
+  "catalog": {
+    "title": "全部商品", "search": "搜索商品", "searchHint": "连衣裙、蜡染、长袍…", "clearSearch": "清除搜索", "filters": "筛选", "all": "全部", "category": "分类", "price": "价格（FCFA）", "min": "最低价", "max": "最高价", "sort": "排序",
+    "sort_new": "最新", "sort_price-asc": "价格从低到高", "sort_price-desc": "价格从高到低", "apply_zero": "没有商品", "apply_other": "查看 {{count}} 件商品", "results_zero": "没有商品", "results_other": "{{count}} 件商品",
+    "removeFilter": "移除筛选条件 {{name}}", "clear": "全部清除", "from": "{{price}} 起", "to": "最高 {{price}}", "more": "查看更多商品", "seen": "已显示 {{seen}} 件，共 {{total}} 件",
+    "emptyTitle": "没有符合条件的商品", "emptyText": "减少一个筛选条件，或换一个更短的词。", "active": "已选筛选条件"
+  },
+  "product": { "recent": "最近浏览", "ready": "今天预订，预计{{date}}左右可取。", "ask": "在 WhatsApp 上咨询", "question": "你好，我想咨询“{{name}}”：{{url}}", "questionSize": "你好，我想咨询“{{name}}”（尺码 {{size}}）：{{url}}",
+    "photo": "{{name}}，照片 {{n}}", "showPhoto": "查看照片 {{n}}", "zoom": "放大照片", "zoomHint": "轻触照片可放大", "chooseSize": "选择尺码", "sizeError": "请先选择尺码，再加入购物袋。", "oneSize": "均码",
+    "less": "减少数量", "more": "增加数量", "add": "加入购物袋", "added": "{{name}} 已加入购物袋。", "seeCart": "查看购物袋", "noPay": "无需在线付款。店铺会通过 WhatsApp 确认你的预订。", "related": "同类商品",
+    "goneTitle": "这件商品已下架", "goneText": "它可能已从商品目录中移除。还有其他款式等你发现。", "share": "分享"
+  },
+  "cart": { "opening": "正在准备你的预订", "openingText": "即将在 WhatsApp 中打开与{{shop}}的对话。", "theShop": "店铺", "sendHintAuto": "店铺会在本站和 WhatsApp 上同时收到，无需其他操作。", "ready": "据店铺估计，全部商品约在{{date}}备好。", "tooEarly": "商品届时还未备好，请选择{{date}}或之后的日期。",
+    "title": "你的购物袋", "emptyTitle": "购物袋是空的", "emptyText": "从商品目录中添加商品，准备你的预订。", "unavailable": "这件商品已无法预订。请移除后继续。", "sizeIssue": "这个尺码已不再提供。请移除商品，再选择其他尺码。",
+    "unit": "单价 {{price}}", "how": "你想如何收到商品？", "RETRAIT": "到店取货", "RETRAIT_hint": "由你选择日期和时间。", "LIVRAISON": "送货上门", "LIVRAISON_hint": "运费由店铺告知。",
+    "when": "你什么时候方便到店？", "date": "日期", "time": "时间", "pickTime": "选择时间", "closedDay": "店铺当天休息，请选择其他日期。", "dateRequired": "请选择日期。", "timeRequired": "请选择时间。", "noSlot": "当天已没有可选时间，请选择其他日期。",
+    "address": "收货地址", "addressHint": "城区、街区、街道，以及容易找到的地标。", "addressRequired": "请填写收货地址。", "deliveryNote": "合计金额不含运费，运费将由店铺告知。",
+    "note": "给店铺留言", "send": "提交预订", "sendHint": "提交后会打开 WhatsApp，消息已写好，可直接发送。", "sendHintNone": "提交后店铺会立即收到你的预订。",
+    "loginTitle": "登录后提交", "loginText": "你的购物袋已保留。有了账户，你可以跟踪预订，并在备好时收到通知。", "adminNote": "你当前使用的是店铺账户。请使用顾客账户进行预订。"
+  },
+  "confirm": { "textOpened": "店铺已在本站收到。WhatsApp 已打开店铺对话，请点击发送，让店铺也收到消息。", "textSent": "店铺已在本站和 WhatsApp 上收到，会通过你的号码回复。", "reopen": "重新打开 WhatsApp", "receipt": "查看带照片的预订单", "ready": "预计备好日期", "title": "你的预订已登记", "number": "编号", "text": "店铺已收到。也请发送 WhatsApp 消息，直接与店铺沟通。", "textNone": "店铺已收到，将通过你的 WhatsApp 号码联系你。", "send": "通过 WhatsApp 发送", "follow": "跟踪我的预订", "continue": "继续浏览" },
+  "status": { "EN_ATTENTE": "待确认", "CONFIRMEE": "已确认", "PRETE_RETRAIT": "可到店取货", "PRETE_LIVRAISON": "已备好", "PRETE_ANY": "已备好", "TERMINEE_RETRAIT": "已取货", "TERMINEE_LIVRAISON": "已送达", "TERMINEE_ANY": "已取货或已送达", "ANNULEE": "已取消" },
+  "account": { "reviews": "我的评价", "reviewPending": "感谢你的评价。店铺正在审核，审核后你可以再写一条。", "reviewNoOrder": "你的意见很重要", "reviewNoOrderText": "你的预订取货或送达后，就可以在这里写评价。", "myReviews": "我已提交的评价", "reviewStatus": { "EN_ATTENTE": "审核中", "PUBLIE": "已在网站显示", "REFUSE": "未显示" }, "ready": "据店铺估计，约在{{date}}备好。", "again": "再次预订", "againAll": "商品已加入购物袋。", "againSome_other": "已加入购物袋，其中 {{count}} 件已下架。", "againNone": "这些商品已下架。",
+    "title": "你好，{{name}}", "orders": "我的预订", "notifications": "通知", "profile": "个人资料", "logout": "退出登录",
+    "noOrders": "还没有预订", "noOrdersText": "你的预订及其进度会显示在这里。", "orderTitle": "预订 {{number}}", "placed": "提交于 {{date}}", "pickup": "到店取货", "delivery": "送货上门", "tracking": "进度", "items": "商品", "note": "你的留言",
+    "cancel": "取消预订", "cancelTitle": "要取消这个预订吗？", "cancelText": "店铺会收到通知。你可以随时重新预订。", "cancelled": "你的预订已取消。", "cannotCancel": "店铺已处理此预订。如需取消，请通过 WhatsApp 联系店铺。",
+    "review": "你觉得怎么样？", "reviewText": "店铺审核后，你的评价会以你的名字发布。", "reviewLabel": "你的评价", "rating": "你的评分", "stars_other": "{{count}} 星", "sendReview": "提交评价", "reviewSent": "谢谢。你的评价已发送给店铺。", "reviewRequired": "请选择评分并写几句话。",
+    "noNotifs": "暂无新消息", "noNotifsText": "预订有进展或有新品上架时，我们会在这里通知你。", "readAll": "全部标为已读", "choose": "我想接收的内容", "prefStatus": "我的预订进度", "prefStatusHint": "已确认、已备好、已取消", "prefNew": "新品上架", "prefPromo": "消息与优惠", "prefPromoHint": "店铺不定期发送",
+    "identity": "我的信息", "password": "密码", "currentPassword": "当前密码", "newPassword": "新密码", "changePassword": "修改密码", "passwordChanged": "密码已修改。你的其他设备已退出登录。", "whatsappFixed": "如需更换号码，请联系店铺。"
+  },
+  "push": {
+    "title": "在这部手机上接收通知", "text": "预订一有进展就会收到通知，即使网站已关闭。", "enable": "开启通知", "disable": "在此设备上关闭", "on": "此设备已开启通知。", "enabled": "已在此设备上开启。", "denied": "通知已被阻止。请在浏览器设置中允许通知，然后回到这里。", "unsupported": "此浏览器不支持通知。你可以在本页查看。", "failed": "未能开启。请检查网络后重试。",
+    "iosTitle": "在 iPhone 上，请先将网站添加到主屏幕", "ios1": "在 Safari 中轻点“分享”按钮。", "ios2": "选择“添加到主屏幕”。", "ios3": "从新图标打开网站，然后在这里开启通知。", "iosNote": "需要 iOS 16.4 或更高版本。", "later": "以后再说"
+  },
+  "auth": {
+    "login": "登录", "loginLead": "查看你的预订及其进度。", "register": "创建账户", "registerLead": "只需一分钟。你的 WhatsApp 号码就是登录账号。", "noAccount": "还没有账户？", "hasAccount": "已有账户？", "forgot": "忘记密码？", "cartKept": "你的购物袋已保留，登录后即可看到。",
+    "firstName": "名字", "lastName": "姓氏", "whatsapp": "WhatsApp 号码", "whatsappHint": "10 位数字；其他国家请加上国家代码。", "residence": "居住地", "residenceHint": "城区或城市", "password": "密码", "passwordHint": "至少 8 个字符", "showPassword": "显示密码", "hidePassword": "隐藏密码",
+    "strength": "强度：{{level}}", "strength1": "弱", "strength2": "一般", "strength3": "好", "strength4": "很好", "promo": "我也想收到店铺的优惠信息", "privacy": "创建账户即表示你接受<1>隐私</1>页面中说明的用途。",
+    "forgotTitle": "忘记密码", "forgotText": "请用你的 WhatsApp 号码联系店铺。店铺会发送一个一小时内有效的链接，供你设置新密码。", "forgotMessage": "你好，我忘记了密码。能给我发一个设置新密码的链接吗？", "forgotNone": "店铺号码尚未填写。请到店索取新链接。",
+    "resetTitle": "新密码", "resetText": "你好，{{name}}，请设置新密码。", "resetSave": "保存并登录", "welcome": "欢迎，{{name}}。"
+  },
+  "legal": {
+    "todo": "网站上线前由店铺补充。", "noticeTitle": "法律声明", "publisher": "网站发布者", "publisherFields": "姓名或公司名称、法律形式、RCCM 编号、纳税人账号、发布负责人", "host": "托管服务商", "hostFields": "托管服务商的名称、地址和电话", "contact": "联系方式",
+    "privacyTitle": "隐私", "data": "我们保存的信息", "dataText": "你的姓名、WhatsApp 号码、居住地和预订记录，以及你填写的收货地址。你的密码经过加密，任何人都无法查看。",
+    "use": "用途", "useText": "用于准备你的预订、与你联系并通知你进度。只有在你同意后才会发送优惠信息。", "share": "谁能看到", "shareText": "预订单通过保密链接打开，只显示你的姓名和商品，不显示号码和地址。你的信息只保留在店铺。如果你发送 WhatsApp 消息或显示地图，WhatsApp 或 Google 也会处理与该服务相关的数据。",
+    "cookies": "Cookie", "cookiesText": "网站使用两个必要的 Cookie：一个保持你的登录状态，另一个保护你提交的内容。购物袋、收藏、语言和显示模式保存在你的设备上。没有广告 Cookie。", "rights": "你的权利", "rightsText": "你可以联系店铺，要求查看、更正或删除你的信息。"
+  },
+  "fav": { "save": "加入收藏", "saved": "已收藏", "toggle": "收藏：{{name}}", "device": "保存在本设备上，无需账户。", "emptyTitle": "还没有收藏", "emptyText": "点击商品上的爱心即可在这里找到它，无需注册。" },
+  "sizes": { "title": "尺码指南", "lead": "身体尺寸，单位为厘米，由店铺提供。", "none": "店铺尚未提供尺寸。请先量好自己的尺寸，再向店铺咨询。", "bust": "胸围", "waist": "腰围", "hips": "臀围", "bustText": "绕胸部最丰满处一周，软尺保持水平。", "waistText": "绕腰部最细处一周，不要勒紧。", "hipsText": "双脚并拢，绕臀部最宽处一周。", "how": "如何测量", "ask": "在 WhatsApp 上咨询尺码" },
+  "notFound": { "title": "这个页面不在衣架上", "text": "链接可能已过期或输入有误。", "home": "返回首页" },
+  "offline": "你已离线，部分信息可能不是最新的。",
+  "form": { "required": "请填写此项。", "whatsapp": "号码不完整。示例：07 01 02 03 04。", "password": "请至少使用 8 个字符。", "passwordLong": "密码过长。", "invalid": "请检查此项。" },
+  "errors": { "PICKUP_EARLY": "商品在该日期还未备好，请选择更晚的日期。",
+    "NETWORK": "无法连接。请检查网络后重试。", "SERVER": "出现问题，请稍后重试。", "VALIDATION": "部分信息需要更正。", "UNAUTHENTICATED": "请登录后继续。", "FORBIDDEN": "此区域仅供店铺使用。", "CSRF": "页面已过期。请刷新后重试。", "TOO_MANY": "尝试次数过多。请等几分钟再试。", "NOT_FOUND": "找不到此内容，可能已被删除。",
+    "BAD_CREDENTIALS": "号码或密码错误。请检查后重试。", "WHATSAPP_TAKEN": "此号码已有账户，请登录。", "WRONG_PASSWORD": "当前密码不正确。", "RESET_EXPIRED": "此链接已失效。请向店铺索取新链接。",
+    "PICKUP_PAST": "请选择将来的日期和时间。", "PICKUP_FAR": "请选择未来 90 天内的日期。", "PICKUP_CLOSED": "店铺当天休息，请选择其他日期。", "PICKUP_HOURS": "当天店铺的营业时间为 {{open}} 至 {{close}}。", "CART_CHANGED": "购物袋中的一件商品有变化。请检查后重试。", "CANNOT_CANCEL": "此预订已被处理。如需取消，请联系店铺。", "STATUS_CHANGED": "状态刚刚发生变化，请刷新页面。", "BAD_TRANSITION": "无法更改为此状态。", "ADMIN_ORDER": "店铺账户不能预订，请使用顾客账户。", "REVIEW_NOT_ALLOWED": "预订取货或送达后，你就可以评价。", "CONFLICT": "请刷新页面后重试。",
+    "IMAGE_TYPE": "不支持此格式。请选择 JPEG、PNG 或 WebP 照片。", "IMAGE_SIZE": "照片过大：最大 8 MB。", "IMAGE_MISSING": "找不到照片，请重新添加。", "CATEGORY_MISSING": "请选择已有的分类。", "CATEGORY_EXISTS": "此分类已存在，请换一个名称。", "CATEGORY_REPLACEMENT": "此分类中有商品。请选择要移动到的分类。", "FEATURED_LIMIT": "最多五件精选单品。请先移除一件再添加。"
+  }
+}

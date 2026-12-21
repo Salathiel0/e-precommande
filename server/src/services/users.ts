@@ -1,0 +1,81 @@
+import { createHash, randomBytes } from 'node:crypto'
+import bcrypt from 'bcryptjs'
+import type { z } from 'zod'
+import type { User } from '../../generated/prisma/client'
+import { env } from '../lib/env'
+import { AppError, notFound } from '../lib/errors'
+import { prisma } from '../lib/prisma'
+import type { registerSchema } from '../schemas'
+
+const COST = env.isTest ? 4 : 12
+export const hashPassword = (p: string) => bcrypt.hash(p, COST)
+// Comparé quand le numéro est inconnu, pour que la réponse prenne le même temps.
+const DUMMY = bcrypt.hashSync('inconnu', COST)
+
+export const presentUser = (u: User) => ({
+  id: u.id, firstName: u.firstName, lastName: u.lastName, whatsapp: u.whatsapp, residence: u.residence, role: u.role, locale: u.locale,
+  prefStatus: u.prefStatus, prefNew: u.prefNew, prefPromo: u.prefPromo,
+})
+export async function register({ password, ...d }: z.output<typeof registerSchema>) {
+  const passwordHash = await hashPassword(password)
+  try {
+    return await prisma.user.create({ data: { ...d, role: 'CLIENT', passwordHash } })
+  } catch (e) {
+    if ((e as { code?: string }).code === 'P2002') throw new AppError(409, 'WHATSAPP_TAKEN', 'Ce numéro a déjà un compte. Connectez-vous.')
+    throw e
+  }
+}
+export async function login(whatsapp: string, password: string) {
+  const user = await prisma.user.findUnique({ where: { whatsapp } })
+  const ok = await bcrypt.compare(password, user?.passwordHash ?? DUMMY)
+  if (!user || !ok) throw new AppError(401, 'BAD_CREDENTIALS', 'Numéro ou mot de passe incorrect.')
+  return user
+}
+/** tokenVersion augmente : les autres appareils sont déconnectés. */
+export async function changePassword(user: User, current: string, next: string) {
+  if (!(await bcrypt.compare(current, user.passwordHash))) throw new AppError(400, 'WRONG_PASSWORD', 'Le mot de passe actuel est incorrect.')
+  return prisma.user.update({ where: { id: user.id }, data: { passwordHash: await hashPassword(next), tokenVersion: { increment: 1 } } })
+}
+
+const sha = (t: string) => createHash('sha256').update(t).digest('hex')
+/** Lien valable 1 heure, à usage unique. Seule son empreinte est enregistrée. */
+export async function createResetLink(userId: number) {
+  const user = await prisma.user.findFirst({ where: { id: userId, role: 'CLIENT' } })
+  if (!user) throw notFound('Cliente')
+  const token = randomBytes(32).toString('base64url')
+  await prisma.passwordReset.deleteMany({ where: { userId } })
+  await prisma.passwordReset.create({ data: { userId, tokenHash: sha(token), expiresAt: new Date(Date.now() + 3600_000) } })
+  return `${env.PUBLIC_URL}/nouveau-mot-de-passe/${token}`
+}
+export async function readReset(token: string) {
+  const r = await prisma.passwordReset.findUnique({ where: { tokenHash: sha(token) }, include: { user: true } })
+  if (!r || r.usedAt || r.expiresAt < new Date()) throw new AppError(410, 'RESET_EXPIRED', 'Ce lien n’est plus valable. Demandez-en un autre à la boutique.')
+  return r
+}
+export async function useReset(token: string, password: string) {
+  const r = await readReset(token)
+  const passwordHash = await hashPassword(password)
+  return prisma.$transaction(async (tx) => {
+    const { count } = await tx.passwordReset.updateMany({ where: { id: r.id, usedAt: null }, data: { usedAt: new Date() } })
+    if (!count) throw new AppError(410, 'RESET_EXPIRED', 'Ce lien a déjà servi.')
+    return tx.user.update({ where: { id: r.userId }, data: { passwordHash, tokenVersion: { increment: 1 } } })
+  })
+}
+
+export async function listClients() {
+  const [rows, sums] = await Promise.all([
+    prisma.user.findMany({ where: { role: 'CLIENT' }, orderBy: { createdAt: 'desc' } }),
+    prisma.order.groupBy({ by: ['userId'], where: { status: { not: 'ANNULEE' } }, _count: true, _sum: { total: true } }),
+  ])
+  const byUser = new Map(sums.map((s) => [s.userId, s]))
+  return rows.map((u) => ({
+    id: u.id, firstName: u.firstName, lastName: u.lastName, whatsapp: u.whatsapp, residence: u.residence, createdAt: u.createdAt,
+    orders: byUser.get(u.id)?._count ?? 0, value: byUser.get(u.id)?._sum.total ?? 0,
+  }))
+}
+export async function getClient(id: number) {
+  const client = (await listClients()).find((c) => c.id === id)
+  if (!client) throw notFound('Cliente')
+  const history = await prisma.order.findMany({ where: { userId: id }, orderBy: { id: 'desc' }, select: { number: true, status: true, mode: true, total: true, createdAt: true } })
+  return { ...client, history }
+}

@@ -1,0 +1,2 @@
+{ "compilerOptions": { "module": "ESNext", "moduleResolution": "bundler", "target": "ES2023", "strict": true, "esModuleInterop": true, "skipLibCheck": true, "noEmit": true, "types": ["node"], "allowImportingTsExtensions": true },
+  "include": ["src", "prisma", "tests", "*.config.ts"] }

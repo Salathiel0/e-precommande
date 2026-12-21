@@ -1,0 +1,32 @@
+{
+  "name": "boutique-precommande",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "engines": {
+    "node": ">=22.22"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs && npm run db:deploy && npm run db:generate && npm run db:seed",
+    "dev": "concurrently -k -n serveur,site -c magenta,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm run start -w server",
+    "test": "npm run test -w server",
+    "typecheck": "concurrently \"npm run typecheck -w server\" \"npm run typecheck -w client\"",
+    "i18n:check": "node scripts/i18n-check.mjs",
+    "db:generate": "npm run db:generate -w server",
+    "db:deploy": "npm run db:deploy -w server",
+    "db:seed": "npm run db:seed -w server",
+    "demo:add": "npm run demo:add -w server",
+    "demo:clear": "npm run demo:clear -w server",
+    "backup": "npm run backup -w server",
+    "admin:reset": "npm run admin:reset -w server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0"
+  }
+}
