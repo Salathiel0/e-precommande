@@ -18,16 +18,6 @@ Pour modifier le code avec mise à jour instantanée : `npm run dev`, puis http:
 
 Si PowerShell refuse `npm`, écrivez `npm.cmd` à la place.
 
-## Accès admin
-
-- Adresse : http://localhost:4000/admin
-- Numéro WhatsApp : `+2250000000000` (numéro fictif, à remplacer)
-- Mot de passe : créé par `npm run setup`, à la ligne `ADMIN_PASSWORD` du fichier `.env`
-
-> **Avant la mise en ligne**, changez ce mot de passe dans « Mon compte ». Si ce projet devient public sur GitHub, retirez aussi cette section.
-
-Pour changer le numéro ou repartir d'un autre mot de passe : modifiez `ADMIN_WHATSAPP` et `ADMIN_PASSWORD` dans `.env`, puis lancez `npm run admin:reset`. Il n'existe aucune inscription administrateur sur le site.
-
 ## À compléter dans « Ma boutique »
 
 Nom, slogan, présentation, logo, numéro WhatsApp, adresse, lien Google Maps, horaires à confirmer, réseaux sociaux. Tant qu'une information manque, le site l'affiche entre crochets et le tableau de bord la rappelle. Les mentions légales (`client/src/pages/Misc.tsx`) attendent aussi l'éditeur et l'hébergeur.
