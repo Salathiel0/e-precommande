@@ -1,7 +1,9 @@
 import type { Locale, Mode, OrderStatus } from './domain'
 
 type Msg = { title: string; message: string }
-type Dict = { status: (n: string, s: OrderStatus, m: Mode) => Msg; product: (name: string, price: string) => Msg }
+/** `eve` : la veille du retrait ; `day` : le jour même. */
+export type ReminderWhen = 'eve' | 'day'
+type Dict = { status: (n: string, s: OrderStatus, m: Mode) => Msg; product: (name: string, price: string) => Msg; reminder: (n: string, when: ReminderWhen, time: string) => Msg }
 
 /** Textes des notifications, écrits dans la langue choisie par la cliente. */
 export const messages: Record<Locale, Dict> = {
@@ -11,6 +13,7 @@ export const messages: Record<Locale, Dict> = {
       message: { EN_ATTENTE: `La boutique a bien reçu ${n}.`, CONFIRMEE: `La boutique prépare ${n}.`, PRETE: m === 'RETRAIT' ? `${n} vous attend en boutique.` : `${n} est prête à partir. La boutique vous contacte pour la livraison.`, TERMINEE: `Merci ! Dites-nous ce que vous pensez de ${n}.`, ANNULEE: `${n} a été annulée. Écrivez à la boutique pour en savoir plus.` }[s],
     }),
     product: (name, price) => ({ title: 'Nouvel article', message: `${name}, ${price}` }),
+    reminder: (n, w, time) => ({ title: w === 'eve' ? 'Retrait demain' : 'Retrait aujourd’hui', message: `Le retrait de ${n} est prévu ${w === 'eve' ? 'demain' : 'aujourd’hui'} à ${time}, en boutique.` }),
   },
   en: {
     status: (n, s, m) => ({
@@ -18,6 +21,7 @@ export const messages: Record<Locale, Dict> = {
       message: { EN_ATTENTE: `The shop has received ${n}.`, CONFIRMEE: `The shop is preparing ${n}.`, PRETE: m === 'RETRAIT' ? `${n} is waiting for you in store.` : `${n} is ready to leave. The shop will contact you about delivery.`, TERMINEE: `Thank you! Tell us what you think of ${n}.`, ANNULEE: `${n} was cancelled. Message the shop to find out more.` }[s],
     }),
     product: (name, price) => ({ title: 'New item', message: `${name}, ${price}` }),
+    reminder: (n, w, time) => ({ title: w === 'eve' ? 'Pickup tomorrow' : 'Pickup today', message: `Pickup of ${n} is planned ${w === 'eve' ? 'tomorrow' : 'today'} at ${time}, in store.` }),
   },
   es: {
     status: (n, s, m) => ({
@@ -25,6 +29,7 @@ export const messages: Record<Locale, Dict> = {
       message: { EN_ATTENTE: `La tienda ha recibido ${n}.`, CONFIRMEE: `La tienda está preparando ${n}.`, PRETE: m === 'RETRAIT' ? `${n} le espera en la tienda.` : `${n} está lista para salir. La tienda le escribirá para la entrega.`, TERMINEE: `¡Gracias! Cuéntenos qué le parece ${n}.`, ANNULEE: `${n} se ha cancelado. Escriba a la tienda para saber más.` }[s],
     }),
     product: (name, price) => ({ title: 'Nuevo artículo', message: `${name}, ${price}` }),
+    reminder: (n, w, time) => ({ title: w === 'eve' ? 'Recogida mañana' : 'Recogida hoy', message: `La recogida de ${n} está prevista ${w === 'eve' ? 'mañana' : 'hoy'} a las ${time}, en la tienda.` }),
   },
   zh: {
     status: (n, s, m) => ({
@@ -32,5 +37,6 @@ export const messages: Record<Locale, Dict> = {
       message: { EN_ATTENTE: `店铺已收到 ${n}。`, CONFIRMEE: `店铺正在准备 ${n}。`, PRETE: m === 'RETRAIT' ? `${n} 已在店内等您领取。` : `${n} 已备好，店铺将与您联系配送。`, TERMINEE: `谢谢！欢迎评价 ${n}。`, ANNULEE: `${n} 已取消，详情请联系店铺。` }[s],
     }),
     product: (name, price) => ({ title: '新品上架', message: `${name}，${price}` }),
+    reminder: (n, w, time) => ({ title: w === 'eve' ? '明天取货' : '今天取货', message: `${n} 预计${w === 'eve' ? '明天' : '今天'} ${time} 到店取货。` }),
   },
 }

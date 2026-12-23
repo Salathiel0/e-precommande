@@ -17,3 +17,11 @@ function send(filter: (c: Client) => boolean, type: string, data: unknown) {
 }
 export const toAdmins = (type: string, data: unknown) => send((c) => c.admin, type, data)
 export const toUser = (id: number, type: string, data: unknown) => send((c) => c.userId === id, type, data)
+/** Le compte s'ouvre sur un autre appareil : les pages restées ouvertes ailleurs sont prévenues, puis coupées. */
+export function endStreams(userId: number) {
+  for (const c of clients) if (c.userId === userId) {
+    c.res.write('event: session-ended\ndata: {}\n\n')
+    c.res.end()
+    clients.delete(c)
+  }
+}

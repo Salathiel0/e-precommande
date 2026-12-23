@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 import type { User } from '@/lib/types'
+import { syncPush } from './push'
 
 const SOUND = 'admin-sound'
 export const soundOn = () => { try { return localStorage.getItem(SOUND) !== 'off' } catch { return true } }
@@ -31,6 +32,7 @@ export function useLive(user: User | null) {
   const id = user?.id, admin = user?.role === 'ADMIN'
   useEffect(() => {
     if (!id) return
+    void syncPush().catch(() => {})
     let source: EventSource | undefined, timer: number, opened = false
     const refresh = () => { for (const k of ['orders', 'order', 'notifications', 'admin']) void qc.invalidateQueries({ queryKey: [k] }) }
     const open = () => {
@@ -39,6 +41,8 @@ export function useLive(user: User | null) {
       source.onopen = () => { if (opened) refresh(); opened = true }
       source.onerror = () => { if (source?.readyState === EventSource.CLOSED) { clearTimeout(timer); timer = window.setTimeout(open, 10_000) } }
       source.addEventListener('order', refresh)
+      // Le compte vient de s'ouvrir sur un autre appareil : le serveur a coupé ce flux.
+      source.addEventListener('session-ended', () => { close(); dispatchEvent(new Event('session-replaced')) })
       source.addEventListener('notification', (e) => {
         const n = JSON.parse(e.data) as { title: string; message: string; link: string }
         void qc.invalidateQueries({ queryKey: ['notifications'] })

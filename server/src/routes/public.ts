@@ -21,7 +21,11 @@ publicRouter.get('/products/:slug', async (q, res) => { res.json(await catalog.g
 publicRouter.post('/cart/quote', async (q, res) => { res.json(await catalog.quote(parse(s.quoteSchema, q.body).items)) })
 publicRouter.get('/push/key', (_q, res) => { res.json({ key: env.VAPID_PUBLIC_KEY || null }) })
 
-publicRouter.get('/auth/me', (q, res) => { res.json({ user: q.user ? users.presentUser(q.user) : null }) })
+publicRouter.get('/auth/me', (q, res) => {
+  // Session remplacée par une connexion sur un autre appareil : on le dit une fois, puis le cookie est oublié.
+  if (q.sessionReplaced) closeSession(res)
+  res.json({ user: q.user ? users.presentUser(q.user) : null, replaced: !!q.sessionReplaced })
+})
 publicRouter.post('/auth/register', registerLimiter, async (q, res) => {
   const user = await users.register(parse(s.registerSchema, q.body))
   openSession(res, user)
@@ -29,7 +33,8 @@ publicRouter.post('/auth/register', registerLimiter, async (q, res) => {
 })
 publicRouter.post('/auth/login', loginLimiter, async (q, res) => {
   const d = parse(s.loginSchema, q.body)
-  const user = await users.login(d.whatsapp, d.password)
+  // Un seul appareil à la fois : l'ancien est déconnecté.
+  const user = await users.takeOver((await users.login(d.whatsapp, d.password)).id)
   openSession(res, user)
   res.json({ user: users.presentUser(user) })
 })

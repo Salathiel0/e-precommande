@@ -14,6 +14,12 @@ export async function disablePush() {
   await api.del('/account/push', { endpoint: sub.endpoint }).catch(() => {})
   await sub.unsubscribe()
 }
+/** Le serveur retire les abonnements des autres appareils à chaque connexion : celui-ci se réenregistre. */
+export async function syncPush() {
+  if (!supported() || Notification.permission !== 'granted') return
+  const sub = await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription()
+  if (sub) await api.post('/account/push', sub.toJSON()).catch(() => {})
+}
 export function usePush() {
   const [state, setState] = useState<State>('loading')
   const check = useCallback(async () => {
@@ -30,8 +36,9 @@ export function usePush() {
     if (permission !== 'granted') { await check(); return false }
     const { key } = await api.get<{ key: string | null }>('/push/key')
     if (!key) throw new Error('VAPID')
-    // Sans service worker enregistré, « ready » n'aboutirait jamais.
-    if (!(await navigator.serviceWorker.getRegistration())) throw new Error('Service worker absent')
+    // En développement, ou si la cliente clique avant la fin de l'enregistrement, le service worker n'existe pas encore :
+    // on l'enregistre ici, sinon « ready » n'aboutirait jamais.
+    if (!(await navigator.serviceWorker.getRegistration())) await navigator.serviceWorker.register('/sw.js')
     const reg = await navigator.serviceWorker.ready
     const subscribe = () => reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(key) })
     // Un ancien abonnement, fait avec une autre clé, bloque le nouveau : on le remplace.

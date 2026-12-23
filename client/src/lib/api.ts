@@ -19,6 +19,8 @@ async function send<T>(method: string, url: string, body?: unknown, retry = true
   // Premier envoi sans cookie : la réponse l'a posé, on réessaie une fois.
   // Session terminée (30 jours passés, mot de passe changé ailleurs) : le site le sait tout de suite.
   if (data?.error?.code === 'UNAUTHENTICATED') dispatchEvent(new Event('session-expired'))
+  // Compte ouvert sur un autre appareil : celui-ci est déconnecté, avec un message.
+  if (data?.error?.code === 'SESSION_REPLACED') dispatchEvent(new Event('session-replaced'))
   if (data?.error?.code === 'CSRF' && retry) return send(method, url, body, false)
   throw new ApiError(res.status, data?.error?.code ?? 'SERVER', data?.error?.message ?? '', data?.error?.details)
 }

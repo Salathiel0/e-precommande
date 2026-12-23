@@ -6,6 +6,7 @@ import { env } from '../lib/env'
 import { AppError, notFound } from '../lib/errors'
 import { prisma } from '../lib/prisma'
 import type { registerSchema } from '../schemas'
+import { endStreams } from './events'
 
 const COST = env.isTest ? 4 : 12
 export const hashPassword = (p: string) => bcrypt.hash(p, COST)
@@ -25,16 +26,54 @@ export async function register({ password, ...d }: z.output<typeof registerSchem
     throw e
   }
 }
-export async function login(whatsapp: string, password: string) {
+/**
+ * Échecs par numéro, en plus de la limite par adresse IP : changer d'adresse ne permet pas d'essayer sans fin
+ * les mots de passe d'un compte, et surtout celui de la boutique. Gardé en mémoire : un redémarrage remet à zéro.
+ */
+const MAX_FAILS = 5
+const LOCK_MS = 15 * 60_000
+const fails = new Map<string, { count: number; until: number }>()
+const tooMany = () => new AppError(429, 'TOO_MANY', 'Trop de tentatives. Patientez quelques minutes, puis réessayez.')
+function failed(whatsapp: string, now: number) {
+  const f = fails.get(whatsapp)
+  if (!f || now >= f.until) fails.set(whatsapp, { count: 1, until: now + LOCK_MS })
+  else f.count++
+  // Beaucoup de numéros essayés : on oublie ceux dont le délai est passé.
+  if (fails.size > 10_000) for (const [k, v] of fails) if (now >= v.until) fails.delete(k)
+}
+
+export async function login(whatsapp: string, password: string, now = Date.now()) {
+  const f = fails.get(whatsapp)
+  if (f && f.count >= MAX_FAILS && now < f.until) throw tooMany()
   const user = await prisma.user.findUnique({ where: { whatsapp } })
   const ok = await bcrypt.compare(password, user?.passwordHash ?? DUMMY)
-  if (!user || !ok) throw new AppError(401, 'BAD_CREDENTIALS', 'Numéro ou mot de passe incorrect.')
+  if (!user || !ok) {
+    failed(whatsapp, now)
+    throw new AppError(401, 'BAD_CREDENTIALS', 'Numéro ou mot de passe incorrect.')
+  }
+  fails.delete(whatsapp)
   return user
 }
+/**
+ * Un seul appareil connecté à la fois : chaque nouvelle connexion annule les sessions précédentes,
+ * coupe leurs pages ouvertes et retire leurs notifications téléphone. L'appareil qui se connecte réenregistre la sienne.
+ */
+export async function takeOver(userId: number, tx: Pick<typeof prisma, 'user' | 'pushSubscription'> = prisma, { keepStreams = false } = {}) {
+  const user = await tx.user.update({ where: { id: userId }, data: { tokenVersion: { increment: 1 } } })
+  await tx.pushSubscription.deleteMany({ where: { userId } })
+  if (!keepStreams) endStreams(userId)
+  return user
+}
+/** Le compte de la boutique ouvre tout l'espace admin : son mot de passe est plus long. */
+export const ADMIN_PASSWORD_MIN = 12
 /** tokenVersion augmente : les autres appareils sont déconnectés. */
 export async function changePassword(user: User, current: string, next: string) {
   if (!(await bcrypt.compare(current, user.passwordHash))) throw new AppError(400, 'WRONG_PASSWORD', 'Le mot de passe actuel est incorrect.')
-  return prisma.user.update({ where: { id: user.id }, data: { passwordHash: await hashPassword(next), tokenVersion: { increment: 1 } } })
+  if (user.role === 'ADMIN' && next.length < ADMIN_PASSWORD_MIN)
+    throw new AppError(400, 'PASSWORD_ADMIN', `Le mot de passe de la boutique doit faire au moins ${ADMIN_PASSWORD_MIN} caractères.`, { min: ADMIN_PASSWORD_MIN })
+  await prisma.user.update({ where: { id: user.id }, data: { passwordHash: await hashPassword(next) } })
+  // Changé depuis cet appareil : ses pages ouvertes restent connectées, les autres seront refusées à leur prochaine requête.
+  return takeOver(user.id, prisma, { keepStreams: true })
 }
 
 const sha = (t: string) => createHash('sha256').update(t).digest('hex')
@@ -58,7 +97,8 @@ export async function useReset(token: string, password: string) {
   return prisma.$transaction(async (tx) => {
     const { count } = await tx.passwordReset.updateMany({ where: { id: r.id, usedAt: null }, data: { usedAt: new Date() } })
     if (!count) throw new AppError(410, 'RESET_EXPIRED', 'Ce lien a déjà servi.')
-    return tx.user.update({ where: { id: r.userId }, data: { passwordHash, tokenVersion: { increment: 1 } } })
+    await tx.user.update({ where: { id: r.userId }, data: { passwordHash } })
+    return takeOver(r.userId, tx)
   })
 }
 

@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Field, Input, PasswordInput, Textarea, Toggle } from '@/components/ui/field'
 import { Confirm } from '@/components/ui/overlay'
 import { useAuth, useMarkRead, useNotifications, useTitle } from '@/hooks/data'
+import { syncPush } from '@/hooks/push'
 import { api, errorText } from '@/lib/api'
 import { cart } from '@/lib/cart'
 import { dateTime, dayDate, fcfa, fullDateTime, longDate, phone } from '@/lib/format'
@@ -238,7 +239,7 @@ export function PasswordForm() {
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const [errors, setErrors] = useState<{ current?: string; next?: string }>({})
-  const save = useMutation({ mutationFn: () => api.post('/auth/password', { current, password: next }), onSuccess: () => { setCurrent(''); setNext(''); toast.success(t('account.passwordChanged')) }, onError: (e) => setErrors({ current: errorText(e) }) })
+  const save = useMutation({ mutationFn: () => api.post('/auth/password', { current, password: next }), onSuccess: () => { setCurrent(''); setNext(''); toast.success(t('account.passwordChanged')); void syncPush() }, onError: (e) => setErrors({ current: errorText(e) }) })
   return (
     <form noValidate className="grid content-start gap-5" onSubmit={(e) => { e.preventDefault(); const x = { ...(!current && { current: t('form.required') }), ...(next.length < 8 && { next: t('form.password') }) }; setErrors(x); if (!Object.keys(x).length) save.mutate() }}>
       <h2 className="text-3xl">{t('account.password')}</h2>

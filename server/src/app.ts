@@ -23,7 +23,7 @@ export function createApp() {
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'"], imgSrc: ["'self'", 'data:', 'blob:'],
-        fontSrc: ["'self'", 'data:'], connectSrc: ["'self'"], frameSrc: ['https://www.google.com'], objectSrc: ["'none'"], baseUri: ["'self'"],
+        fontSrc: ["'self'", 'data:'], connectSrc: ["'self'"], frameSrc: ['https://www.google.com', 'https://maps.google.com'], objectSrc: ["'none'"], baseUri: ["'self'"],
         formAction: ["'self'"], frameAncestors: ["'self'"], upgradeInsecureRequests: env.secureCookies ? [] : null,
       },
     },

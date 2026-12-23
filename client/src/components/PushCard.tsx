@@ -14,7 +14,7 @@ export function PushCard({ prompt }: { prompt?: boolean }) {
   if (state === 'loading' || hidden || (prompt && (state === 'on' || state === 'unsupported' || state === 'denied'))) return null
   const run = async (f: () => Promise<unknown>) => {
     setBusy(true)
-    try { if ((await f()) === true) toast.success(t('push.enabled')) } catch { toast.error(t('push.failed')) } finally { setBusy(false) }
+    try { if ((await f()) === true) toast.success(t('push.enabled')) } catch (e) { console.error('Notifications :', e); toast.error(t('push.failed')) } finally { setBusy(false) }
   }
   const later = prompt && <Button variant="quiet" onClick={() => setHidden(true)}>{t('push.later')}</Button>
   if (state === 'ios-install')

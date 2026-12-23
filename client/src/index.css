@@ -82,6 +82,9 @@
   .link { @apply font-medium text-brand underline decoration-1 underline-offset-4 hover:decoration-2; }
   .num { font-variant-numeric: tabular-nums; }
   .control { @apply h-12 w-full min-w-0 rounded-control border border-input bg-background px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1 disabled:opacity-60 aria-invalid:border-destructive aria-invalid:border-2; }
+  /* Carte Google en teinte sombre : Google ne permet pas de la colorer sans clé payante, on inverse donc ses couleurs. */
+  /* translateZ : calque à part, sans quoi Safari sur iPhone laisse parfois la carte filtrée noire. */
+  .map-dark { filter: invert(0.9) hue-rotate(180deg) saturate(0.6) contrast(0.92); transform: translateZ(0); }
   .no-bar { scrollbar-width: none; }
   .no-bar::-webkit-scrollbar { display: none; }
 }

@@ -16,7 +16,7 @@
   },
   "products": { "prepDays": "备货天数", "prepHint": "顾客会看到预计日期，且不能选择更早的取货时间。", "errorPrep": "请输入 1 到 60 之间的天数。",
     "add": "添加商品", "edit": "编辑商品", "search": "搜索商品", "empty": "没有商品", "emptyText": "添加第一件商品：照片、名称和价格。", "noMatch": "没有符合搜索的商品。", "name": "名称", "price": "价格（FCFA）", "category": "分类", "description": "描述", "sizes": "尺码", "sizesHint": "用逗号分隔尺码。留空表示均码。", "photos": "照片", "photosHint": "1 至 3 张竖版照片，第一张为封面。JPEG、PNG 或 WebP，最大 8 MB。", "addPhoto": "添加照片", "removePhoto": "移除照片 {{n}}", "movePrev": "将照片 {{n}} 前移", "moveNext": "将照片 {{n}} 后移", "cover": "封面",
-    "active": "在网站上显示", "featured": "精选", "featuredHint": "挂在首页衣架上，最多 5 件。", "featuredCount": "已选 {{count}} / 5 件精选", "hidden": "已隐藏", "errorPhoto": "请至少添加一张照片。", "errorPrice": "请输入大于 0 的数字价格。", "errorCategory": "请选择分类。", "needCategory": "请先创建分类。", "saved": "商品已保存。", "view": "在网站上查看",
+    "active": "在网站上显示", "featured": "精选", "featuredHint": "挂在首页衣架上，最多 8 件。", "featuredCount": "已选 {{count}} / 8 件精选", "hidden": "已隐藏", "errorPhoto": "请至少添加一张照片。", "errorPrice": "请输入大于 0 的数字价格。", "errorCategory": "请选择分类。", "needCategory": "请先创建分类。", "saved": "商品已保存。", "view": "在网站上查看",
     "deleteTitle": "要删除“{{name}}”吗？", "deleteText": "商品及其照片将被永久删除。", "archiveText": "此商品已有预订。它将从网站下架，并保留在历史记录中。", "deleted": "商品已删除。", "archived": "商品已归档，仍保留在历史记录中。", "ordered_other": "{{count}} 个预订"
   },
   "categories": { "add": "添加分类", "edit": "编辑分类", "name": "分类名称", "image": "照片", "imageHint": "显示在首页。", "change": "更换照片", "up": "上移 {{name}}", "down": "下移 {{name}}", "empty": "没有分类", "emptyText": "创建分类后即可归类商品。", "saved": "分类已保存。", "deleteTitle": "要删除“{{name}}”吗？", "deleteEmpty": "此分类为空。", "deleteMove": "此分类中有商品。请选择要移动到的分类。", "replacement": "将商品移动到", "choose": "选择分类", "deleted": "分类已删除。" },

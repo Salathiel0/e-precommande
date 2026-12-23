@@ -9,6 +9,7 @@ import { prisma } from '../src/lib/prisma'
 import { formatFcfa, normalizeWhatsapp } from '../src/lib/text'
 import * as notifications from '../src/services/notifications'
 import { pickupDate } from '../src/services/orders'
+import { reminderTimes, sendReminders } from '../src/services/reminders'
 import { getStats } from '../src/services/stats'
 import { hashPassword } from '../src/services/users'
 
@@ -231,6 +232,38 @@ describe('témoignages', () => {
 })
 
 describe('accès', () => {
+  it('bloque un numéro après 5 échecs, même avec le bon mot de passe ensuite', async () => {
+    const whatsapp = '0788888801'
+    await prisma.user.create({ data: { firstName: 'Bloc', lastName: 'Test', whatsapp: '+225' + whatsapp, passwordHash: await hashPassword(PASSWORD) } })
+    const b = await browser()
+    for (let i = 0; i < 5; i++) expect((await b.post('/auth/login', { whatsapp, password: 'mauvais-mot' })).body.error.code).toBe('BAD_CREDENTIALS')
+    expect((await b.post('/auth/login', { whatsapp, password: PASSWORD })).status).toBe(429)
+    // Une autre visiteuse, depuis un autre navigateur, est bloquée de la même façon.
+    expect((await (await browser()).post('/auth/login', { whatsapp, password: PASSWORD })).status).toBe(429)
+  })
+  it('ne garde qu’un appareil connecté à la fois', async () => {
+    const whatsapp = '0788888802'
+    const u = await prisma.user.create({ data: { firstName: 'Un', lastName: 'Appareil', whatsapp: '+225' + whatsapp, passwordHash: await hashPassword(PASSWORD) } })
+    const phone = await browser(), laptop = await browser()
+    expect((await phone.post('/auth/login', { whatsapp, password: PASSWORD })).status).toBe(200)
+    await prisma.pushSubscription.create({ data: { userId: u.id, endpoint: 'https://fcm.googleapis.com/fcm/send/ancien', p256dh: 'k', auth: 'a' } })
+    expect((await phone.get('/account/orders')).status).toBe(200)
+
+    expect((await laptop.post('/auth/login', { whatsapp, password: PASSWORD })).status).toBe(200)
+    expect((await laptop.get('/account/orders')).status).toBe(200)
+    const r = await phone.get('/account/orders')
+    expect(r.status).toBe(401)
+    expect(r.body.error.code).toBe('SESSION_REPLACED')
+    // L'ancien appareil ne reçoit plus les notifications téléphone du compte.
+    expect(await prisma.pushSubscription.count({ where: { userId: u.id } })).toBe(0)
+    // Le cookie périmé a été effacé : la page suivante le montre simplement déconnecté.
+    expect((await phone.get('/auth/me')).body).toEqual({ user: null, replaced: false })
+  })
+  it('exige 12 caractères pour le mot de passe de la boutique', async () => {
+    const r = await admin.post('/auth/password', { current: PASSWORD, password: 'court-8c' })
+    expect(r.status).toBe(400)
+    expect(r.body.error).toMatchObject({ code: 'PASSWORD_ADMIN', details: { min: 12 } })
+  })
   it('refuse l’admin à une cliente et à une visiteuse', async () => {
     const c = await client(), guest = await browser()
     for (const url of ['/admin/stats', '/admin/orders', '/admin/clients', '/admin/products', '/admin/testimonials']) {
@@ -320,6 +353,43 @@ describe('catalogue', () => {
   it('trouve un article sans les accents', async () => {
     const r = await admin.get('/products?q=ete&size=M&min=10000&max=20000')
     expect(r.body.items.map((p: { name: string }) => p.name)).toEqual(['Robe Été'])
+  })
+})
+
+describe('rappels de retrait', () => {
+  it('prévient la cliente et l’admin la veille puis le jour même, une seule fois chacun', async () => {
+    const c = await client()
+    const me = (await c.get('/auth/me')).body.user.id as number
+    const { number } = (await c.post('/account/orders', delivery([{ productId: foulard.id, quantity: 1 }]))).body
+    const pickupAt = new Date('2099-03-12T15:30:00.000Z')
+    await prisma.order.update({ where: { number }, data: { mode: 'RETRAIT', address: null, pickupAt } })
+    const count = (userId: number) => prisma.notification.count({ where: { userId, type: 'REMINDER', link: { contains: number } } })
+    const adminId = (await prisma.user.findFirstOrThrow({ where: { role: 'ADMIN' } })).id
+
+    expect(await sendReminders(new Date('2099-03-11T09:00:00.000Z'))).toBe(0) // trop tôt
+    await sendReminders(new Date('2099-03-11T10:05:00.000Z')) // la veille
+    expect(await count(me)).toBe(1)
+    expect(await count(adminId)).toBe(1)
+    expect((await prisma.notification.findFirstOrThrow({ where: { userId: me, type: 'REMINDER' } })).message).toContain('demain à 15:30')
+    await sendReminders(new Date('2099-03-11T18:00:00.000Z')) // pas de doublon
+    expect(await count(me)).toBe(1)
+    await sendReminders(new Date('2099-03-12T08:00:00.000Z')) // le jour même
+    await sendReminders(new Date('2099-03-12T09:00:00.000Z'))
+    expect(await count(me)).toBe(2)
+    expect(await count(adminId)).toBe(2)
+  })
+  it('ne rappelle ni une précommande annulée ni un retrait passé', async () => {
+    const at = new Date('2099-05-10T12:00:00.000Z')
+    expect(reminderTimes(at)).toEqual({ eve: new Date('2099-05-09T10:00:00.000Z'), day: new Date('2099-05-10T08:00:00.000Z') })
+    // Retrait tôt le matin : le rappel du jour arrive une heure avant.
+    expect(reminderTimes(new Date('2099-05-10T08:30:00.000Z')).day).toEqual(new Date('2099-05-10T07:30:00.000Z'))
+    const c = await client()
+    const { number } = (await c.post('/account/orders', delivery([{ productId: foulard.id, quantity: 1 }]))).body
+    await prisma.order.update({ where: { number }, data: { mode: 'RETRAIT', pickupAt: at, status: 'ANNULEE' } })
+    await sendReminders(new Date('2099-05-10T09:00:00.000Z'))
+    await prisma.order.update({ where: { number }, data: { status: 'CONFIRMEE' } })
+    await sendReminders(new Date('2099-05-10T13:00:00.000Z'))
+    expect(await prisma.notification.count({ where: { type: 'REMINDER', link: { contains: number } } })).toBe(0)
   })
 })
 

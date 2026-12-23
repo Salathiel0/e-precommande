@@ -12,7 +12,7 @@
     "how": "三个步骤，无需在线付款", "step1": "挑选", "step1Text": "浏览商品，把合适的尺码放入购物袋。随便看看不需要账户。",
     "step2": "预订", "step2Text": "提交预订。店铺会立即收到，并通过 WhatsApp 回复你。",
     "step3": "到店取货，或送货上门", "step3Text": "告诉我们你方便到店的时间，或填写收货地址。",
-    "about": "店铺", "hours": "营业时间", "hoursTbc": "营业时间待店铺确认", "closed": "休息", "range": "{{open}} 至 {{close}}", "openMap": "在 Google 地图中打开", "showMap": "显示地图", "mapNote": "地图由 Google 提供。", "whatsapp": "通过 WhatsApp 联系",
+    "about": "店铺", "hours": "营业时间", "hoursTbc": "营业时间待店铺确认", "openNow": "营业中，至 {{close}}", "closedNow": "当前休息", "closed": "休息", "range": "{{open}} 至 {{close}}", "openMap": "在 Google 地图中打开", "directions": "路线", "mapLoading": "地图加载中…", "today": "今天", "mapTitle": "店铺地图", "mapTap": "轻触打开地图", "mapNote": "地图由 Google 提供。", "whatsapp": "通过 WhatsApp 联系",
     "testimonials": "回头客怎么说", "rating": "评分：{{rating}} / 5"
   },
   "catalog": {
@@ -70,6 +70,6 @@
     "NETWORK": "无法连接。请检查网络后重试。", "SERVER": "出现问题，请稍后重试。", "VALIDATION": "部分信息需要更正。", "UNAUTHENTICATED": "请登录后继续。", "FORBIDDEN": "此区域仅供店铺使用。", "CSRF": "页面已过期。请刷新后重试。", "TOO_MANY": "尝试次数过多。请等几分钟再试。", "NOT_FOUND": "找不到此内容，可能已被删除。",
     "BAD_CREDENTIALS": "号码或密码错误。请检查后重试。", "WHATSAPP_TAKEN": "此号码已有账户，请登录。", "WRONG_PASSWORD": "当前密码不正确。", "RESET_EXPIRED": "此链接已失效。请向店铺索取新链接。",
     "PICKUP_PAST": "请选择将来的日期和时间。", "PICKUP_FAR": "请选择未来 90 天内的日期。", "PICKUP_CLOSED": "店铺当天休息，请选择其他日期。", "PICKUP_HOURS": "当天店铺的营业时间为 {{open}} 至 {{close}}。", "CART_CHANGED": "购物袋中的一件商品有变化。请检查后重试。", "CANNOT_CANCEL": "此预订已被处理。如需取消，请联系店铺。", "STATUS_CHANGED": "状态刚刚发生变化，请刷新页面。", "BAD_TRANSITION": "无法更改为此状态。", "ADMIN_ORDER": "店铺账户不能预订，请使用顾客账户。", "REVIEW_NOT_ALLOWED": "预订取货或送达后，你就可以评价。", "CONFLICT": "请刷新页面后重试。",
-    "IMAGE_TYPE": "不支持此格式。请选择 JPEG、PNG 或 WebP 照片。", "IMAGE_SIZE": "照片过大：最大 8 MB。", "IMAGE_MISSING": "找不到照片，请重新添加。", "CATEGORY_MISSING": "请选择已有的分类。", "CATEGORY_EXISTS": "此分类已存在，请换一个名称。", "CATEGORY_REPLACEMENT": "此分类中有商品。请选择要移动到的分类。", "FEATURED_LIMIT": "最多五件精选单品。请先移除一件再添加。"
+    "IMAGE_TYPE": "不支持此格式。请选择 JPEG、PNG 或 WebP 照片。", "IMAGE_SIZE": "照片过大：最大 8 MB。", "IMAGE_MISSING": "找不到照片，请重新添加。", "CATEGORY_MISSING": "请选择已有的分类。", "CATEGORY_EXISTS": "此分类已存在，请换一个名称。", "CATEGORY_REPLACEMENT": "此分类中有商品。请选择要移动到的分类。", "FEATURED_LIMIT": "最多八件精选单品。请先移除一件再添加。", "PASSWORD_ADMIN": "店铺密码至少需要 {{min}} 个字符。", "SESSION_REPLACED": "您的账户刚刚在另一台设备上登录。请在此重新登录以继续。"
   }
 }

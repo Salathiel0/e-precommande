@@ -94,6 +94,8 @@ model Order {
   mode           String
   pickupAt       DateTime?
   readyOn        DateTime? // date estimée, figée à l’envoi
+  reminderEveAt  DateTime? // rappel de retrait envoyé la veille
+  reminderDayAt  DateTime? // rappel de retrait envoyé le jour même
   address        String?
   note           String?
   total          Int
@@ -106,6 +108,7 @@ model Order {
 
   @@index([userId, createdAt])
   @@index([status, createdAt])
+  @@index([mode, pickupAt])
 }
 
 model OrderItem {

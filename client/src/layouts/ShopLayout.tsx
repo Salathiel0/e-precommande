@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet } from 'react-router'
 import { Loading, Missing } from '@/components/bits'
 import { Logo } from '@/components/Logo'
+import { SocialIcon } from '@/components/SocialIcon'
 import { Select } from '@/components/ui/field'
 import { useAuth, useNotifications, useShop, useShopTheme } from '@/hooks/data'
 import { LANGUAGES, setLanguage } from '@/i18n'
@@ -11,6 +12,7 @@ import { api } from '@/lib/api'
 import { useCartCount } from '@/lib/cart'
 import { phone, wa } from '@/lib/format'
 import { setTheme, useTheme, type Theme } from '@/lib/theme'
+import { mapOpen, shopPlace } from '@/lib/maps'
 import { cn } from '@/lib/utils'
 
 const Count = ({ n }: { n: number }) => n > 0 && (
@@ -70,6 +72,7 @@ function Footer() {
   const { user } = useAuth()
   const theme = useTheme()
   const a = 'inline-flex min-h-11 items-center underline-offset-4 hover:underline'
+  const place = shop ? shopPlace(shop) : null
   return (
     <footer className="bg-surface pb-24 pt-14 md:pb-10 lg:pt-20">
       <div className="wrap grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
@@ -77,12 +80,12 @@ function Footer() {
         <div>
           <h2 className="text-lg">{t('footer.visit')}</h2>
           <p className="mt-3 max-w-xs">{shop?.address ?? <Missing>{t('shop.address')}</Missing>}</p>
-          {shop?.mapUrl && <a href={shop.mapUrl} target="_blank" rel="noreferrer" className={a}>{t('home.openMap')}</a>}
+          {place && <a href={mapOpen(shop!, place)} target="_blank" rel="noreferrer" className={a}>{t('home.openMap')}</a>}
         </div>
         <div className="flex flex-col items-start">
           <h2 className="mb-3 text-lg">{t('footer.help')}</h2>
           {shop?.whatsapp ? <a href={wa(shop.whatsapp)} target="_blank" rel="noreferrer" className={cn(a, 'num')}>WhatsApp {phone(shop.whatsapp)}</a> : <Missing>{t('shop.phone')}</Missing>}
-          {shop?.socials.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className={a}>{s.label}</a>)}
+          {shop?.socials.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className={cn(a, 'gap-2.5')}><SocialIcon url={s.url} />{s.label}</a>)}
           <Link to="/mentions-legales" className={a}>{t('footer.legal')}</Link>
           <Link to="/confidentialite" className={a}>{t('footer.privacy')}</Link>
         </div>

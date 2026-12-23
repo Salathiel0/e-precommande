@@ -127,7 +127,7 @@ export async function adminProducts() {
 }
 async function assertFeatured(id?: number) {
   const n = await prisma.product.count({ where: { featured: true, archived: false, ...(id && { id: { not: id } }) } })
-  if (n >= MAX_FEATURED) throw new AppError(409, 'FEATURED_LIMIT', 'Cinq articles phares au maximum. Retirez-en un avant d’en ajouter un autre.')
+  if (n >= MAX_FEATURED) throw new AppError(409, 'FEATURED_LIMIT', 'Huit articles phares au maximum. Retirez-en un avant d’en ajouter un autre.')
 }
 type ProductInput = z.output<typeof productSchema>
 async function prepare(d: ProductInput, id?: number) {

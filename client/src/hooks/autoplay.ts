@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
  * Avance seul toutes les `ms`, tant que la partie est à l'écran. Attend si la visiteuse touche, survole un lien ou navigue au clavier.
  * Quand l'appareil demande moins de mouvements, chaque partie change sans glisser (voir `step`).
  */
-export function useAutoplay(box: RefObject<HTMLElement | null>, step: () => void, enabled: boolean, ms = 4000) {
+export function useAutoplay(box: RefObject<HTMLElement | null>, step: () => void, enabled: boolean, ms = 2500) {
   const [playing, setPlaying] = useState(true)
   const latest = useRef(step)
   useEffect(() => { latest.current = step })
