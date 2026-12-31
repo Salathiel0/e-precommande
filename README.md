@@ -92,6 +92,14 @@ La base et les photos sont des fichiers : il faut un hébergeur avec **disque pe
 4. Activez HTTPS : les notifications téléphone et l'installation du site l'exigent.
 5. Programmez `npm run backup` chaque jour.
 
+### Sur Render
+
+`render.yaml` décrit tout le site : construction, démarrage, disque de 1 Go monté sur `/var/data` (base et photos), variables d'environnement. Il faut l'offre **Starter** : l'offre gratuite n'a pas de disque (tout serait effacé) et s'endort sans visite (les rappels ne partiraient pas).
+
+1. Sur [dashboard.render.com](https://dashboard.render.com) : **New > Blueprint**, puis choisissez ce dépôt.
+2. Remplissez les valeurs demandées : `PUBLIC_URL` et `CORS_ORIGINS` (`https://e-precommande.onrender.com`, ou votre domaine), `ADMIN_WHATSAPP`, `ADMIN_PASSWORD` (12 caractères minimum), `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY` (`cd server && npx web-push generate-vapid-keys`), `VAPID_SUBJECT` (`mailto:votre@email`). `JWT_SECRET` est créé par Render.
+3. **Apply**. Chaque envoi sur `main` redéploie le site ; les migrations passent au démarrage.
+
 ## Photos d'exemple
 
 Photos libres de droits de [Pexels](https://www.pexels.com/license/), à remplacer par les vôtres :

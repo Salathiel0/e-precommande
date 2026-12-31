@@ -1,0 +1,44 @@
+# Configuration Render (Blueprint) : Render lit ce fichier pour créer le site.
+# Base SQLite et photos sur un disque persistant : il faut une offre payante (Starter), le disque n'existe pas en gratuit.
+services:
+  - type: web
+    name: e-precommande
+    runtime: node
+    plan: starter
+    # Le plus proche d'Abidjan parmi les régions Render.
+    region: frankfurt
+    # --include=dev : Vite, TypeScript et Prisma servent à la construction et aux migrations.
+    buildCommand: npm ci --include=dev && npm run db:generate && npm run build
+    # À chaque démarrage : migrations, compte admin créé s'il n'existe pas encore, puis le site.
+    startCommand: npm run db:deploy && npm run db:seed && npm start
+    healthCheckPath: /api/shop
+    disk:
+      name: donnees
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        value: file:/var/data/data.db
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: TRUST_PROXY
+        value: "1"
+      - key: JWT_SECRET
+        generateValue: true
+      # Demandés par Render à la création (sync: false) : rien de secret n'est écrit ici.
+      - key: PUBLIC_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: ADMIN_WHATSAPP
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false
