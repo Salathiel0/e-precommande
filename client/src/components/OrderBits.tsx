@@ -1,8 +1,9 @@
-import { Check, X } from 'lucide-react'
+import { Check, Clock, KeyRound, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { dateTime, fcfa } from '@/lib/format'
-import type { Order, Status } from '@/lib/types'
+import { dateTime, dayDate, fcfa } from '@/lib/format'
+import { nextOpening, openState } from '@/lib/hours'
+import type { Order, Shop, Status } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { Photo, useStatusLabel } from './bits'
 
@@ -48,5 +49,34 @@ export function OrderItems({ order: o, link = true }: { order: Order; link?: boo
       <p className="mt-4 flex justify-between text-xl font-semibold"><span>{t('common.total')}</span><span className="num">{fcfa(o.total)}</span></p>
       {o.mode === 'LIVRAISON' && <p className="mt-1 text-muted-foreground">{t('cart.deliveryNote')}</p>}
     </>
+  )
+}
+
+/** Le code à donner au livreur ou en boutique : une précommande ne peut pas être remise à la mauvaise personne. */
+export function Code({ code, mode, className }: { code: string; mode: Order['mode']; className?: string }) {
+  const { t } = useTranslation()
+  return (
+    <div className={cn('mt-8 flex items-center gap-4 bg-veil p-5', className)}>
+      <KeyRound className="size-7 shrink-0 text-brand" aria-hidden />
+      <div>
+        <p className="font-semibold">{t('confirm.code')}</p>
+        <p className="num font-display text-4xl font-semibold tracking-[0.3em]" aria-label={code.split('').join(' ')}>{code}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{t(mode === 'RETRAIT' ? 'confirm.codeShop' : 'confirm.codeDelivery')}</p>
+      </div>
+    </div>
+  )
+}
+
+/** Boutique fermée en ce moment : la précommande est enregistrée, elle sera traitée à la réouverture. */
+export function ClosedNote({ shop, className }: { shop: Shop; className?: string }) {
+  const { t } = useTranslation()
+  const state = openState(shop)
+  if (!state || state.open) return null
+  const r = nextOpening(shop)
+  return (
+    <p role="status" className={cn('mt-6 flex max-w-prose gap-3 border-l-2 border-warning bg-background p-4', className)}>
+      <Clock className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
+      <span><span className="block font-semibold">{t('cart.closedNow')}</span>{t(r ? (r.in === 0 ? 'cart.closedToday' : r.in === 1 ? 'cart.closedTomorrow' : 'cart.closedLater') : 'cart.closedNext', { day: r && dayDate(r.date), time: r?.time })}</span>
+    </p>
   )
 }

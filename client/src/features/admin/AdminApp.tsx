@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query'
 import { Bell, LogOut, Menu, Volume2, VolumeX } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,6 +11,7 @@ import { useAuth, useMarkRead, useNotifications, useShopTheme, useTitle } from '
 import { chime, setSound, soundOn } from '@/hooks/live'
 import { useLogout } from '@/layouts/AccountLayout'
 import { OfflineNote } from '@/layouts/ShopLayout'
+import { api } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { NotifList, PasswordForm } from '@/pages/account/Account'
 import { PushCard } from '@/components/PushCard'
@@ -45,15 +47,23 @@ export default function AdminApp() {
     </Routes>
   )
 }
+/** Nouvelles précommandes, en attente de réponse : la pastille se met à jour avec le flux temps réel (clé « admin »). */
+const usePending = () => useQuery({ queryKey: ['admin', 'pending'], queryFn: () => api.get<{ count: number }>('/admin/orders/pending'), staleTime: 30_000, refetchInterval: 60_000 }).data?.count ?? 0
 const LINKS = [['', 'dashboard'], ['/precommandes', 'orders'], ['/articles', 'products'], ['/categories', 'categories'], ['/clientes', 'clients'], ['/temoignages', 'testimonials'], ['/messages', 'messages'], ['/boutique', 'shop'], ['/compte', 'settings']] as const
 
 function Nav({ onPick }: { onPick?: () => void }) {
   const t = useT()
   const logout = useLogout()
+  const pending = usePending()
   const item = 'flex min-h-11 items-center rounded-control px-3 font-medium hover:bg-surface'
   return (
     <nav aria-label={t('nav.menu')} className="flex flex-1 flex-col gap-0.5">
-      {LINKS.map(([to, k]) => <NavLink key={k} to={`/admin${to}`} end={!to} onClick={onPick} className={({ isActive }) => cn(item, isActive && 'bg-veil font-bold hover:bg-veil')}>{t(`nav.${k}`)}</NavLink>)}
+      {LINKS.map(([to, k]) => (
+        <NavLink key={k} to={`/admin${to}`} end={!to} onClick={onPick} className={({ isActive }) => cn(item, 'justify-between gap-2', isActive && 'bg-veil font-bold hover:bg-veil')}>
+          {t(`nav.${k}`)}
+          {k === 'orders' && pending > 0 && <span className="num grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-sm font-bold text-primary-foreground" aria-label={t('nav.pending', { count: pending })}>{pending > 99 ? '99+' : pending}</span>}
+        </NavLink>
+      ))}
       <div className="mt-auto border-t pt-2"><Link to="/" className={item}>{t('nav.site')}</Link><button type="button" onClick={logout} className={cn(item, 'w-full gap-2')}><LogOut className="size-4" aria-hidden />{t('account.logout', { ns: 'common' })}</button></div>
     </nav>
   )
@@ -67,6 +77,7 @@ function Layout() {
   const [bell, setBell] = useState(false)
   const [sound, set] = useState(soundOn)
   const notifs = useNotifications(true).data
+  const pending = usePending()
   const read = useMarkRead()
   const unread = notifs?.unread ?? 0
   return (
@@ -76,7 +87,7 @@ function Layout() {
       <div className="min-w-0">
         <OfflineNote />
         <header className="sticky top-0 z-30 flex h-16 items-center gap-1 border-b bg-background px-3 lg:px-8">
-          <Button variant="quiet" size="icon" className="lg:hidden" aria-label={t('nav.menu')} onClick={() => setMenu(true)}><Menu /></Button>
+          <Button variant="quiet" size="icon" className="relative lg:hidden" aria-label={pending ? `${t('nav.menu')}, ${t('nav.pending', { count: pending })}` : t('nav.menu')} onClick={() => setMenu(true)}><Menu />{pending > 0 && <span aria-hidden className="absolute right-1.5 top-1.5 size-2.5 rounded-full bg-primary" />}</Button>
           <Link to="/admin" className="flex min-h-11 min-w-0 items-center lg:hidden"><Logo className="text-lg" /></Link>
           <div className="ml-auto flex items-center">
             <Button variant="quiet" size="icon" aria-pressed={sound} aria-label={t('bar.sound')} title={t(sound ? 'bar.soundOn' : 'bar.soundOff')} onClick={() => { setSound(!sound); set(!sound); if (!sound) chime() }}>{sound ? <Volume2 /> : <VolumeX />}</Button>

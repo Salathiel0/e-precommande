@@ -5,6 +5,7 @@ import { createBrowserRouter, Outlet, RouterProvider, ScrollRestoration, useRout
 import { Toaster } from 'sonner'
 import { ErrorState, Loading } from './components/bits'
 import { queryClient, useAuth } from './hooks/data'
+import './hooks/install'
 import { useLive } from './hooks/live'
 import { ready } from './i18n'
 import './index.css'

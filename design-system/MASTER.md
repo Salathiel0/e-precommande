@@ -41,12 +41,12 @@ Jusqu'à cinq articles phares accrochés à une tringle fine, trois visibles à 
 ## Article et panier
 - Cœur des favoris : carré blanc (fond du thème) de 36 px dans une zone de 44 px, en haut à droite de la photo. Plein et couleur de marque une fois choisi.
 - Sous le bouton d'achat : date de disponibilité si la boutique l'a donnée, paiement, puis question WhatsApp. Une ligne et une icône chacun, sans cadre.
-- Confirmation : le bouton WhatsApp reste l'action principale tant que le message n'est pas parti par l'API. Le bon (page et image) reprend la tringle bissap et les photos en 4:5.
+- Confirmation : la cliente reste sur « Précommande enregistrée » ; WhatsApp s'ouvre à part depuis cette page. Le bouton WhatsApp reste l'action principale tant que le message n'est pas parti par l'API. Le code de remise (4 chiffres) est affiché sur fond rose voilé. Le bon (page et image) reprend la tringle bissap et les photos en 4:5.
 - Toujours une date (« vers le lundi 28 décembre »), jamais « sous 7 jours ».
 - Le guide des tailles ne contient que les mesures saisies par la boutique.
 
 ## Mouvement
-150 à 300 ms, en réponse à une action. Deux exceptions sur l'accueil : le portant et « Par quoi commencer ? » avancent seuls (`hooks/autoplay.ts`), avec un bouton pause, et s'arrêtent au toucher, au survol, au clavier et hors écran. Avec `prefers-reduced-motion`, ils avancent en fondu, sans glisser. Pas d'apparition au défilement. `prefers-reduced-motion` coupe les déplacements.
+150 à 300 ms, en réponse à une action. Deux exceptions sur l'accueil : le portant avance seul d'un cintre à l'autre (`hooks/autoplay.ts`), et « Par quoi commencer ? » défile en continu, à la file (`components/StartStrip.tsx`). Tous deux ont un bouton pause et s'arrêtent au toucher, au survol, au clavier et hors écran. Avec `prefers-reduced-motion`, le portant change en fondu et la bande ne défile pas. Pas d'apparition au défilement. `prefers-reduced-motion` coupe les déplacements.
 
 ## Graphiques
 Une seule série, une seule teinte, un seul axe. Barres de 24 px maximum, sommet arrondi à 4 px, grille discrète, infobulle, et tableau équivalent accessible.

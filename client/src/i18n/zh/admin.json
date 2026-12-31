@@ -1,5 +1,5 @@
 {
-  "nav": { "dashboard": "概览", "orders": "预订", "products": "商品", "categories": "分类", "clients": "顾客", "testimonials": "评价", "messages": "消息", "shop": "我的店铺", "settings": "我的账户", "site": "查看网站", "menu": "菜单" },
+  "nav": { "dashboard": "概览", "orders": "预订", "products": "商品", "categories": "分类", "clients": "顾客", "testimonials": "评价", "messages": "消息", "shop": "我的店铺", "settings": "我的账户", "site": "查看网站", "menu": "菜单", "pending_other": "{{count}} 个新预订" },
   "bar": { "sound": "提醒声音", "soundOn": "声音已开启", "soundOff": "声音已关闭" },
   "dash": {
     "todo": "上线之前", "todoText": "这些信息在网站上显示为方括号占位。", "todoGo": "完善我的店铺", "m_name": "名称", "m_slogan": "标语", "m_about": "介绍", "m_address": "地址", "m_mapUrl": "地图链接", "m_whatsapp": "WhatsApp 号码", "m_hours": "营业时间", "m_logo": "标志",
@@ -9,10 +9,10 @@
     "top": "预订最多的商品", "week": "7 天", "month": "30 天", "topPeriod": "排行时间范围", "pieces_other": "{{count}} 件", "waiting": "待准备的商品", "waitingHint": "来自待确认的预订", "noWaiting": "没有待处理的内容", "noWaitingText": "所有预订都已回复。"
   },
   "orders": { "tell": "通过 WhatsApp 通知", "msg_CONFIRMEE": "你好 {{name}}，这里是{{shop}}。你的预订 {{number}} 已确认。详情：{{link}}", "msg_PRETE_RETRAIT": "你好 {{name}}，这里是{{shop}}。你的预订 {{number}} 已备好，可以到店领取。详情：{{link}}", "msg_PRETE_LIVRAISON": "你好 {{name}}，这里是{{shop}}。你的预订 {{number}} 已备好，等待配送。详情：{{link}}", "msg_TERMINEE": "你好 {{name}}，这里是{{shop}}。感谢你的预订 {{number}}。欢迎在账户中留下评价。", "msg_ANNULEE": "你好 {{name}}，这里是{{shop}}。你的预订 {{number}} 已取消。如有疑问，请在此留言。", "ready": "告知顾客的日期：{{date}}",
-    "find": "搜索", "search": "编号、顾客、商品…", "status": "状态", "mode": "方式", "from": "从", "to": "到", "all": "全部", "reset": "清除筛选", "empty": "没有预订", "emptyText": "没有符合这些条件的预订。", "emptyNone": "顾客的预订会显示在这里，并有提醒。", "number": "编号", "client": "顾客", "received": "收到时间", "when": "取货或送货", "RETRAIT": "取货", "LIVRAISON": "送货", "page": "第 {{page}} 页，共 {{pages}} 页",
+    "find": "搜索", "search": "编号、顾客、商品、取货码…", "status": "状态", "mode": "方式", "from": "从", "to": "到", "all": "全部", "reset": "清除筛选", "empty": "没有预订", "emptyText": "没有符合这些条件的预订。", "emptyNone": "顾客的预订会显示在这里，并有提醒。", "number": "编号", "client": "顾客", "received": "收到时间", "when": "取货或送货", "RETRAIT": "取货", "LIVRAISON": "送货", "page": "第 {{page}} 页，共 {{pages}} 页",
     "back": "全部预订", "contact": "联系顾客", "to_CONFIRMEE": "确认", "to_PRETE_RETRAIT": "可到店取货", "to_PRETE_LIVRAISON": "可以送货", "to_TERMINEE_RETRAIT": "标为已取货", "to_TERMINEE_LIVRAISON": "标为已送达", "to_ANNULEE": "取消预订", "changed": "状态已更新，顾客已收到通知。",
     "cancelTitle": "要取消 {{number}} 吗？", "cancelText": "顾客会收到通知。此操作无法撤销。", "history": "历史记录", "by_ADMIN": "由店铺操作", "by_CLIENT": "由顾客操作", "note": "顾客留言", "address": "收货地址", "pickup": "可取货时间", "final": "此预订已结束。",
-    "msg": "Bonjour {{name}}, ici {{shop}}. Je vous écris au sujet de votre précommande {{number}}."
+    "msg": "Bonjour {{name}}, ici {{shop}}. Je vous écris au sujet de votre précommande {{number}}.", "code": "顾客提供的取货码", "codeHintShop": "4 位数字，顾客可在预订页面查看。", "codeHintDelivery": "4 位数字，由配送员向顾客索取。", "codeRequired": "请输入 4 位取货码。"
   },
   "products": { "prepDays": "备货天数", "prepHint": "顾客会看到预计日期，且不能选择更早的取货时间。", "errorPrep": "请输入 1 到 60 之间的天数。",
     "add": "添加商品", "edit": "编辑商品", "search": "搜索商品", "empty": "没有商品", "emptyText": "添加第一件商品：照片、名称和价格。", "noMatch": "没有符合搜索的商品。", "name": "名称", "price": "价格（FCFA）", "category": "分类", "description": "描述", "sizes": "尺码", "sizesHint": "用逗号分隔尺码。留空表示均码。", "photos": "照片", "photosHint": "1 至 3 张竖版照片，第一张为封面。JPEG、PNG 或 WebP，最大 8 MB。", "addPhoto": "添加照片", "removePhoto": "移除照片 {{n}}", "movePrev": "将照片 {{n}} 前移", "moveNext": "将照片 {{n}} 后移", "cover": "封面",

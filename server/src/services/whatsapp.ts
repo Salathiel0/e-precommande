@@ -1,4 +1,4 @@
-import { formatDay, formatPickup, formatStamp, formatTime } from '../lib/dates'
+import { formatDay, formatPickup, formatTime } from '../lib/dates'
 import { env } from '../lib/env'
 import { formatFcfa } from '../lib/text'
 import { receiptUrl } from './receipt'
@@ -10,26 +10,20 @@ export type OrderForMessage = {
 }
 type ShopForMessage = { name: string | null; address: string | null; whatsapp: string | null }
 
-/** Le message en rubriques : la boutique a tout sous les yeux sans rien redemander. Le lien final affiche le bon illustré. */
+const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
+/**
+ * Message court : le lien du bon d'abord, que WhatsApp affiche en grand avec sa photo (aperçu Open Graph).
+ * Le bon contient tout le détail (cliente, articles, tailles, total) : inutile de le répéter en texte.
+ */
 export function orderMessage(o: OrderForMessage, shop: ShopForMessage) {
-  const pieces = o.items.reduce((s, i) => s + i.quantity, 0)
-  const L = [`🛍️ *NOUVELLE PRÉCOMMANDE ${o.number}*`, `${shop.name ? `${shop.name}, ` : ''}en attente de votre confirmation`]
-  L.push('', '👤 *CLIENTE*', `• Nom : ${o.user.firstName} ${o.user.lastName}`, `• WhatsApp : ${o.user.whatsapp}`)
-  if (o.user.residence) L.push(`• Résidence : ${o.user.residence}`)
-  L.push(`• Envoyée le : ${formatStamp(o.createdAt)}`)
-  if (o.mode === 'RETRAIT') {
-    L.push('', '📅 *RETRAIT EN BOUTIQUE*')
-    if (o.pickupAt) L.push(`• Date : ${formatDay(o.pickupAt)}`, `• Heure : ${formatTime(o.pickupAt)}`)
-    if (shop.address) L.push(`• Lieu : ${shop.address}`)
-  } else L.push('', '🛵 *LIVRAISON*', `• Adresse : ${o.address ?? ''}`)
-  if (o.readyOn) L.push(`• Prête vers le : ${formatDay(o.readyOn)} (estimation)`)
-  L.push('', `📦 *ARTICLES* (${pieces})`)
-  o.items.forEach((i, n) => L.push(`${n + 1}. *${i.name}*${i.size ? `, taille ${i.size}` : ''}`, `    ${i.quantity} × ${formatFcfa(i.price)} = *${formatFcfa(i.price * i.quantity)}*`))
-  L.push('', `💰 *TOTAL : ${formatFcfa(o.total)}*`)
-  if (o.mode === 'LIVRAISON') L.push('Les frais de livraison ne sont pas compris dans le total. Ils me seront communiqués par la boutique.')
-  if (o.note) L.push('', '📝 *MESSAGE*', o.note)
-  L.push('', '🧾 *Bon avec les photos :*', receiptUrl(o.token), '', '✅ Merci de confirmer en répondant à ce message.')
-  return L.join('\n')
+  const when = o.mode === 'RETRAIT' ? (o.pickupAt ? `Retrait ${formatDay(o.pickupAt)} à ${formatTime(o.pickupAt)}` : 'Retrait en boutique') : 'Livraison'
+  return [
+    `Bonjour${shop.name ? ` ${shop.name}` : ''}, voici ma précommande *${o.number}* :`,
+    receiptUrl(o.token),
+    '',
+    `${o.user.firstName} ${o.user.lastName} · *${formatFcfa(o.total)}* · ${upper(when)}`,
+  ].join('\n')
 }
 /** Ouvre la conversation de la boutique avec le message prêt. null tant que son numéro manque. */
 export const orderLink = (o: OrderForMessage, shop: ShopForMessage) =>
@@ -60,6 +54,7 @@ export async function sendToShop(o: OrderForMessage, shop: ShopForMessage, image
   const when = o.mode === 'RETRAIT' ? `Retrait ${o.pickupAt ? formatPickup(o.pickupAt) : ''}` : 'Livraison'
   await call('messages', {
     messaging_product: 'whatsapp', recipient_type: 'individual', to: shop.whatsapp.replace(/\D/g, ''),
+    // Envoi automatique : le bon part en photo, avec le message court en légende.
     ...(env.WHATSAPP_TEMPLATE
       ? {
           type: 'template',

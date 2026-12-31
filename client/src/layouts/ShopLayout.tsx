@@ -1,8 +1,10 @@
 import { Bell, Heart, House, Search, Shirt, ShoppingBag, Store, UserRound, WifiOff } from 'lucide-react'
-import { Suspense, useEffect, useState, type ReactNode } from 'react'
+import { Suspense, type ReactNode } from 'react'
+import { useOnline } from '@/hooks/online'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet } from 'react-router'
 import { Loading, Missing } from '@/components/bits'
+import { InstallCard } from '@/components/InstallCard'
 import { Logo } from '@/components/Logo'
 import { SocialIcon } from '@/components/SocialIcon'
 import { Select } from '@/components/ui/field'
@@ -98,6 +100,7 @@ function Footer() {
           <label className="grid gap-1.5 font-semibold">{t('footer.theme')}
             <Select value={theme} onChange={(e) => setTheme(e.target.value as Theme)}>{(['auto', 'light', 'dark'] as const).map((k) => <option key={k} value={k}>{t(`footer.${k}`)}</option>)}</Select>
           </label>
+          <InstallCard compact />
         </div>
       </div>
     </footer>
@@ -105,12 +108,7 @@ function Footer() {
 }
 export function OfflineNote() {
   const { t } = useTranslation()
-  const [off, setOff] = useState(!navigator.onLine)
-  useEffect(() => {
-    const f = () => setOff(!navigator.onLine)
-    addEventListener('online', f); addEventListener('offline', f)
-    return () => { removeEventListener('online', f); removeEventListener('offline', f) }
-  }, [])
+  const off = !useOnline()
   return off ? <p role="status" className="flex items-center justify-center gap-2 bg-veil px-4 py-2 text-center text-sm font-medium"><WifiOff className="size-4 shrink-0" aria-hidden />{t('offline')}</p> : null
 }
 export function ShopLayout() {

@@ -29,10 +29,13 @@ export async function notify(userIds: number[], p: Payload) {
   for (const id of userIds) toUser(id, 'notification', p)
   void push(userIds, p).catch((e) => console.error('Notification téléphone :', e.message))
 }
-export async function notifyStatus(order: { userId: number; number: string; mode: string; status: string }) {
+export async function notifyStatus(order: { userId: number; number: string; mode: string; status: string; code?: string }) {
   const user = await prisma.user.findUnique({ where: { id: order.userId } })
   if (!user?.prefStatus) return
-  const m = messages[user.locale as Locale].status(order.number, order.status as OrderStatus, order.mode as Mode)
+  const dict = messages[user.locale as Locale]
+  const m = dict.status(order.number, order.status as OrderStatus, order.mode as Mode)
+  // Prête : la cliente a sous les yeux le code à donner au livreur ou en boutique.
+  if (order.status === 'PRETE' && order.code) m.message += dict.code(order.code)
   await notify([user.id], { type: 'STATUS', link: `/compte/precommandes/${order.number}`, ...m })
 }
 export async function notifyNewProduct(id: number) {

@@ -26,27 +26,27 @@
     "less": "减少数量", "more": "增加数量", "add": "加入购物袋", "added": "{{name}} 已加入购物袋。", "seeCart": "查看购物袋", "noPay": "无需在线付款。店铺会通过 WhatsApp 确认你的预订。", "related": "同类商品",
     "goneTitle": "这件商品已下架", "goneText": "它可能已从商品目录中移除。还有其他款式等你发现。", "share": "分享"
   },
-  "cart": { "opening": "正在准备你的预订", "openingText": "即将在 WhatsApp 中打开与{{shop}}的对话。", "theShop": "店铺", "sendHintAuto": "店铺会在本站和 WhatsApp 上同时收到，无需其他操作。", "ready": "据店铺估计，全部商品约在{{date}}备好。", "tooEarly": "商品届时还未备好，请选择{{date}}或之后的日期。",
+  "cart": { "theShop": "店铺", "sendHintAuto": "店铺会在本站和 WhatsApp 上同时收到，无需其他操作。", "ready": "据店铺估计，全部商品约在{{date}}备好。", "tooEarly": "商品届时还未备好，请选择{{date}}或之后的日期。",
     "title": "你的购物袋", "emptyTitle": "购物袋是空的", "emptyText": "从商品目录中添加商品，准备你的预订。", "unavailable": "这件商品已无法预订。请移除后继续。", "sizeIssue": "这个尺码已不再提供。请移除商品，再选择其他尺码。",
     "unit": "单价 {{price}}", "how": "你想如何收到商品？", "RETRAIT": "到店取货", "RETRAIT_hint": "由你选择日期和时间。", "LIVRAISON": "送货上门", "LIVRAISON_hint": "运费由店铺告知。",
     "when": "你什么时候方便到店？", "date": "日期", "time": "时间", "pickTime": "选择时间", "closedDay": "店铺当天休息，请选择其他日期。", "dateRequired": "请选择日期。", "timeRequired": "请选择时间。", "noSlot": "当天已没有可选时间，请选择其他日期。",
     "address": "收货地址", "addressHint": "城区、街区、街道，以及容易找到的地标。", "addressRequired": "请填写收货地址。", "deliveryNote": "合计金额不含运费，运费将由店铺告知。",
-    "note": "给店铺留言", "send": "提交预订", "sendHint": "提交后会打开 WhatsApp，消息已写好，可直接发送。", "sendHintNone": "提交后店铺会立即收到你的预订。",
-    "loginTitle": "登录后提交", "loginText": "你的购物袋已保留。有了账户，你可以跟踪预订，并在备好时收到通知。", "adminNote": "你当前使用的是店铺账户。请使用顾客账户进行预订。"
+    "note": "给店铺留言", "send": "提交预订", "sendHint": "WhatsApp 会立即打开店铺对话，并附上预订单图片。", "sendHintNone": "提交后店铺会立即收到你的预订。",
+    "loginTitle": "登录后提交", "loginText": "你的购物袋已保留。有了账户，你可以跟踪预订，并在备好时收到通知。", "adminNote": "你当前使用的是店铺账户。请使用顾客账户进行预订。", "offline": "您当前没有网络连接。购物车已保留，网络恢复后即可提交预订。", "closedNow": "店铺目前已打烊。", "closedToday": "您现在即可预订：店铺将在今天 {{time}} 开门后立即处理。", "closedTomorrow": "您现在即可预订：店铺将在明天 {{time}} 重新开门后处理。", "closedLater": "您现在即可预订：店铺将在 {{day}} {{time}} 重新开门后处理。", "closedNext": "您现在即可预订：店铺将在下一个工作日处理。", "opening": "正在准备你的预订", "openingText": "即将在 WhatsApp 中打开与{{shop}}的对话。"
   },
-  "confirm": { "textOpened": "店铺已在本站收到。WhatsApp 已打开店铺对话，请点击发送，让店铺也收到消息。", "textSent": "店铺已在本站和 WhatsApp 上收到，会通过你的号码回复。", "reopen": "重新打开 WhatsApp", "receipt": "查看带照片的预订单", "ready": "预计备好日期", "title": "你的预订已登记", "number": "编号", "text": "店铺已收到。也请发送 WhatsApp 消息，直接与店铺沟通。", "textNone": "店铺已收到，将通过你的 WhatsApp 号码联系你。", "send": "通过 WhatsApp 发送", "follow": "跟踪我的预订", "continue": "继续浏览" },
+  "confirm": { "textSent": "店铺已在本站和 WhatsApp 上收到，会通过你的号码回复。", "reopen": "重新打开 WhatsApp", "receipt": "查看带照片的预订单", "ready": "预计备好日期", "title": "你的预订已登记", "number": "编号", "text": "店铺已收到。请同时通过 WhatsApp 发送预订单，方便直接沟通。", "textNone": "店铺已收到，将通过你的 WhatsApp 号码联系你。", "send": "通过 WhatsApp 发送", "follow": "跟踪我的预订", "continue": "继续浏览", "textBack": "WhatsApp 已带着预订单打开。请在 WhatsApp 中点击发送；如果还没发送，请在下方重新打开对话。", "code": "您的取货码", "codeShop": "到店取货时请出示此码，请勿告诉他人。", "codeDelivery": "收货时请把此码告诉配送员，请勿告诉他人。", "sharePhoto": "以图片发送预订单", "shareText": "预订 {{number}}：{{url}}", "shareError": "分享失败，请使用 WhatsApp 按钮。" },
   "status": { "EN_ATTENTE": "待确认", "CONFIRMEE": "已确认", "PRETE_RETRAIT": "可到店取货", "PRETE_LIVRAISON": "已备好", "PRETE_ANY": "已备好", "TERMINEE_RETRAIT": "已取货", "TERMINEE_LIVRAISON": "已送达", "TERMINEE_ANY": "已取货或已送达", "ANNULEE": "已取消" },
-  "account": { "reviews": "我的评价", "reviewPending": "感谢你的评价。店铺正在审核，审核后你可以再写一条。", "reviewNoOrder": "你的意见很重要", "reviewNoOrderText": "你的预订取货或送达后，就可以在这里写评价。", "myReviews": "我已提交的评价", "reviewStatus": { "EN_ATTENTE": "审核中", "PUBLIE": "已在网站显示", "REFUSE": "未显示" }, "ready": "据店铺估计，约在{{date}}备好。", "again": "再次预订", "againAll": "商品已加入购物袋。", "againSome_other": "已加入购物袋，其中 {{count}} 件已下架。", "againNone": "这些商品已下架。",
+  "account": { "reviews": "我的评价", "reviewPending": "感谢你的评价。店铺正在审核，审核后你可以再写一条。", "myReviews": "我已提交的评价", "reviewStatus": { "EN_ATTENTE": "审核中", "PUBLIE": "已在网站显示", "REFUSE": "未显示" }, "ready": "据店铺估计，约在{{date}}备好。", "again": "再次预订", "againAll": "商品已加入购物袋。", "againSome_other": "已加入购物袋，其中 {{count}} 件已下架。", "againNone": "这些商品已下架。",
     "title": "你好，{{name}}", "orders": "我的预订", "notifications": "通知", "profile": "个人资料", "logout": "退出登录",
     "noOrders": "还没有预订", "noOrdersText": "你的预订及其进度会显示在这里。", "orderTitle": "预订 {{number}}", "placed": "提交于 {{date}}", "pickup": "到店取货", "delivery": "送货上门", "tracking": "进度", "items": "商品", "note": "你的留言",
     "cancel": "取消预订", "cancelTitle": "要取消这个预订吗？", "cancelText": "店铺会收到通知。你可以随时重新预订。", "cancelled": "你的预订已取消。", "cannotCancel": "店铺已处理此预订。如需取消，请通过 WhatsApp 联系店铺。",
-    "review": "你觉得怎么样？", "reviewText": "店铺审核后，你的评价会以你的名字发布。", "reviewLabel": "你的评价", "rating": "你的评分", "stars_other": "{{count}} 星", "sendReview": "提交评价", "reviewSent": "谢谢。你的评价已发送给店铺。", "reviewRequired": "请选择评分并写几句话。",
+    "review": "你觉得怎么样？", "reviewText": "用几句话说说您对店铺和商品的看法。店铺审核后才会发布。", "reviewLabel": "你的评价", "rating": "你的评分", "stars_other": "{{count}} 星", "sendReview": "提交评价", "reviewSent": "谢谢。你的评价已发送给店铺。", "reviewRequired": "请选择评分并写几句话。",
     "noNotifs": "暂无新消息", "noNotifsText": "预订有进展或有新品上架时，我们会在这里通知你。", "readAll": "全部标为已读", "choose": "我想接收的内容", "prefStatus": "我的预订进度", "prefStatusHint": "已确认、已备好、已取消", "prefNew": "新品上架", "prefPromo": "消息与优惠", "prefPromoHint": "店铺不定期发送",
-    "identity": "我的信息", "password": "密码", "currentPassword": "当前密码", "newPassword": "新密码", "changePassword": "修改密码", "passwordChanged": "密码已修改。你的其他设备已退出登录。", "whatsappFixed": "如需更换号码，请联系店铺。"
+    "identity": "我的信息", "password": "密码", "currentPassword": "当前密码", "newPassword": "新密码", "changePassword": "修改密码", "passwordChanged": "密码已修改。你的其他设备已退出登录。", "reviewAdmin": "评价来自顾客。请使用顾客账户登录后再评价。", "phoneTitle": "WhatsApp 号码", "phoneCurrent": "当前号码：{{phone}}。它也是您的登录号码。", "newPhone": "新号码", "newPhoneHint": "店铺将通过此 WhatsApp 号码联系您。", "changePhone": "更换号码", "phoneChanged": "号码已更换，今后请使用新号码登录。"
   },
   "push": {
     "title": "在这部手机上接收通知", "text": "预订一有进展就会收到通知，即使网站已关闭。", "enable": "开启通知", "disable": "在此设备上关闭", "on": "此设备已开启通知。", "enabled": "已在此设备上开启。", "denied": "通知已被阻止。请在浏览器设置中允许通知，然后回到这里。", "unsupported": "此浏览器不支持通知。你可以在本页查看。", "failed": "未能开启。请检查网络后重试。",
-    "iosTitle": "在 iPhone 上，请先将网站添加到主屏幕", "ios1": "在 Safari 中轻点“分享”按钮。", "ios2": "选择“添加到主屏幕”。", "ios3": "从新图标打开网站，然后在这里开启通知。", "iosNote": "需要 iOS 16.4 或更高版本。", "later": "以后再说"
+    "iosTitle": "在 iPhone 上，请先将网站添加到主屏幕", "ios1": "在 Safari 中轻点“分享”按钮。", "ios2": "选择“添加到主屏幕”。", "ios3": "从新图标打开网站，然后在这里开启通知。", "iosNote": "需要 iOS 16.4 或更高版本。", "later": "以后再说", "offline": "没有网络：只有联网时才能开启和接收通知。", "test": "发送测试", "testSent": "测试已发送，几秒内应会到达此设备。", "sound": "通知提示音", "soundOn": "提示音已开启", "soundOff": "提示音已关闭"
   },
   "auth": {
     "login": "登录", "loginLead": "查看你的预订及其进度。", "register": "创建账户", "registerLead": "只需一分钟。你的 WhatsApp 号码就是登录账号。", "noAccount": "还没有账户？", "hasAccount": "已有账户？", "forgot": "忘记密码？", "cartKept": "你的购物袋已保留，登录后即可看到。",
@@ -69,7 +69,8 @@
   "errors": { "PICKUP_EARLY": "商品在该日期还未备好，请选择更晚的日期。",
     "NETWORK": "无法连接。请检查网络后重试。", "SERVER": "出现问题，请稍后重试。", "VALIDATION": "部分信息需要更正。", "UNAUTHENTICATED": "请登录后继续。", "FORBIDDEN": "此区域仅供店铺使用。", "CSRF": "页面已过期。请刷新后重试。", "TOO_MANY": "尝试次数过多。请等几分钟再试。", "NOT_FOUND": "找不到此内容，可能已被删除。",
     "BAD_CREDENTIALS": "号码或密码错误。请检查后重试。", "WHATSAPP_TAKEN": "此号码已有账户，请登录。", "WRONG_PASSWORD": "当前密码不正确。", "RESET_EXPIRED": "此链接已失效。请向店铺索取新链接。",
-    "PICKUP_PAST": "请选择将来的日期和时间。", "PICKUP_FAR": "请选择未来 90 天内的日期。", "PICKUP_CLOSED": "店铺当天休息，请选择其他日期。", "PICKUP_HOURS": "当天店铺的营业时间为 {{open}} 至 {{close}}。", "CART_CHANGED": "购物袋中的一件商品有变化。请检查后重试。", "CANNOT_CANCEL": "此预订已被处理。如需取消，请联系店铺。", "STATUS_CHANGED": "状态刚刚发生变化，请刷新页面。", "BAD_TRANSITION": "无法更改为此状态。", "ADMIN_ORDER": "店铺账户不能预订，请使用顾客账户。", "REVIEW_NOT_ALLOWED": "预订取货或送达后，你就可以评价。", "CONFLICT": "请刷新页面后重试。",
-    "IMAGE_TYPE": "不支持此格式。请选择 JPEG、PNG 或 WebP 照片。", "IMAGE_SIZE": "照片过大：最大 8 MB。", "IMAGE_MISSING": "找不到照片，请重新添加。", "CATEGORY_MISSING": "请选择已有的分类。", "CATEGORY_EXISTS": "此分类已存在，请换一个名称。", "CATEGORY_REPLACEMENT": "此分类中有商品。请选择要移动到的分类。", "FEATURED_LIMIT": "最多八件精选单品。请先移除一件再添加。", "PASSWORD_ADMIN": "店铺密码至少需要 {{min}} 个字符。", "SESSION_REPLACED": "您的账户刚刚在另一台设备上登录。请在此重新登录以继续。"
-  }
+    "PICKUP_PAST": "请选择将来的日期和时间。", "PICKUP_FAR": "请选择未来 90 天内的日期。", "PICKUP_CLOSED": "店铺当天休息，请选择其他日期。", "PICKUP_HOURS": "当天店铺的营业时间为 {{open}} 至 {{close}}。", "CART_CHANGED": "购物袋中的一件商品有变化。请检查后重试。", "CANNOT_CANCEL": "此预订已被处理。如需取消，请联系店铺。", "STATUS_CHANGED": "状态刚刚发生变化，请刷新页面。", "BAD_TRANSITION": "无法更改为此状态。", "ADMIN_ORDER": "店铺账户不能预订，请使用顾客账户。", "REVIEW_NOT_ALLOWED": "店铺账户不能评价，请使用顾客账户。", "CONFLICT": "请刷新页面后重试。",
+    "IMAGE_TYPE": "不支持此格式。请选择 JPEG、PNG 或 WebP 照片。", "IMAGE_SIZE": "照片过大：最大 8 MB。", "IMAGE_MISSING": "找不到照片，请重新添加。", "CATEGORY_MISSING": "请选择已有的分类。", "CATEGORY_EXISTS": "此分类已存在，请换一个名称。", "CATEGORY_REPLACEMENT": "此分类中有商品。请选择要移动到的分类。", "FEATURED_LIMIT": "最多八件精选单品。请先移除一件再添加。", "PASSWORD_ADMIN": "店铺密码至少需要 {{min}} 个字符。", "SESSION_REPLACED": "您的账户刚刚在另一台设备上登录。请在此重新登录以继续。", "BAD_CODE": "此码与该预订不符，请再次向顾客确认。", "REVIEW_PENDING": "您之前的评价正在由店铺审核。"
+  },
+  "install": { "title": "安装应用", "text": "从主屏幕图标全屏打开网站，并可接收通知。", "button": "安装应用", "ios1": "在 Safari 中点击“分享”按钮。", "ios2": "选择“添加到主屏幕”。", "ios3": "点击“添加”，店铺图标就会出现。" }
 }

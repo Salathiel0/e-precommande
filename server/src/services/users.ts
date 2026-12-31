@@ -76,6 +76,18 @@ export async function changePassword(user: User, current: string, next: string) 
   return takeOver(user.id, prisma, { keepStreams: true })
 }
 
+/** Le numéro WhatsApp sert à se connecter : il change seulement avec le mot de passe, et reste unique. */
+export async function changePhone(user: User, whatsapp: string, password: string) {
+  if (!(await bcrypt.compare(password, user.passwordHash))) throw new AppError(400, 'WRONG_PASSWORD', 'Le mot de passe actuel est incorrect.')
+  if (whatsapp === user.whatsapp) return user
+  try {
+    return await prisma.user.update({ where: { id: user.id }, data: { whatsapp } })
+  } catch (e) {
+    if ((e as { code?: string }).code === 'P2002') throw new AppError(409, 'WHATSAPP_TAKEN', 'Ce numéro a déjà un compte.')
+    throw e
+  }
+}
+
 const sha = (t: string) => createHash('sha256').update(t).digest('hex')
 /** Lien valable 1 heure, à usage unique. Seule son empreinte est enregistrée. */
 export async function createResetLink(userId: number) {

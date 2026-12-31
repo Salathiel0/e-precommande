@@ -1,19 +1,26 @@
 import { Router } from 'express'
+import type { Locale } from '../lib/domain'
 import { AppError } from '../lib/errors'
+import { messages } from '../lib/messages'
 import { parse } from '../lib/http'
 import { prisma } from '../lib/prisma'
 import { requireUser } from '../middlewares/auth'
-import { writeLimiter } from '../middlewares/security'
+import { loginLimiter, writeLimiter } from '../middlewares/security'
 import * as s from '../schemas'
+import { notify } from '../services/notifications'
 import * as orders from '../services/orders'
 import { addReview, reviewState } from '../services/testimonials'
-import { presentUser } from '../services/users'
+import { changePhone, presentUser } from '../services/users'
 
 export const accountRouter = Router()
 accountRouter.use(requireUser)
 
 accountRouter.patch('/profile', async (q, res) => {
   res.json({ user: presentUser(await prisma.user.update({ where: { id: q.user!.id }, data: parse(s.profileSchema, q.body) })) })
+})
+accountRouter.patch('/phone', loginLimiter, async (q, res) => {
+  const d = parse(s.phoneSchema, q.body)
+  res.json({ user: presentUser(await changePhone(q.user!, d.whatsapp, d.password)) })
 })
 accountRouter.patch('/preferences', async (q, res) => {
   res.json({ user: presentUser(await prisma.user.update({ where: { id: q.user!.id }, data: parse(s.prefsSchema, q.body) })) })
@@ -45,6 +52,11 @@ accountRouter.post('/push', async (q, res) => {
   const data = { userId: q.user!.id, p256dh: d.keys.p256dh, auth: d.keys.auth }
   await prisma.pushSubscription.upsert({ where: { endpoint: d.endpoint }, create: { endpoint: d.endpoint, ...data }, update: data })
   res.status(201).json({ ok: true })
+})
+/** Essai depuis la page Notifications : la cliente voit tout de suite si son appareil les reçoit. */
+accountRouter.post('/push/test', writeLimiter, async (q, res) => {
+  await notify([q.user!.id], { type: 'TEST', link: '/compte/notifications', ...messages[(q.user!.locale as Locale) ?? 'fr'].test })
+  res.status(201).json({ ok: true, devices: await prisma.pushSubscription.count({ where: { userId: q.user!.id } }) })
 })
 accountRouter.delete('/push', async (q, res) => {
   await prisma.pushSubscription.deleteMany({ where: { userId: q.user!.id, endpoint: String(q.body?.endpoint ?? '') } })

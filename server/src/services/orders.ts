@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto'
 import type { z } from 'zod'
 import type { Prisma } from '../../generated/prisma/client'
 import { TRANSITIONS, type Hours, type OrderStatus } from '../lib/domain'
@@ -34,6 +35,9 @@ async function sendAutomatically(o: Full) {
   } catch (e) { console.error(`WhatsApp, précommande ${o.number} non envoyée :`, (e as Error).message); return o }
 }
 
+/** Code de remise : 4 chiffres tirés au hasard, que la cliente donne au livreur ou en boutique. */
+export const newCode = () => String(randomInt(10_000)).padStart(4, '0')
+
 /** La date et l'heure sont celles d'Abidjan, soit UTC+0. */
 export function pickupDate(date: string, time: string, hours: Hours, now = new Date()) {
   const at = new Date(`${date}T${time}:00.000Z`)
@@ -62,7 +66,7 @@ export async function createOrder(userId: number, d: z.output<typeof orderSchema
       const { value } = await tx.counter.upsert({ where: { key }, create: { key, value: 1 }, update: { value: { increment: 1 } } })
       return tx.order.create({
         data: {
-          number: `PC-${year}-${String(value).padStart(4, '0')}`, idempotencyKey: d.idempotencyKey, token: newToken(), userId, mode: d.mode, pickupAt, readyOn: q.readyOn ? new Date(q.readyOn) : null,
+          number: `PC-${year}-${String(value).padStart(4, '0')}`, idempotencyKey: d.idempotencyKey, token: newToken(), code: newCode(), userId, mode: d.mode, pickupAt, readyOn: q.readyOn ? new Date(q.readyOn) : null,
           address: d.mode === 'LIVRAISON' ? d.address : null, note: d.note || null, total: q.total,
           items: { create: q.lines.map((l) => ({ productId: l.productId, quantity: l.quantity, size: l.size, name: l.name, price: l.price, image: l.image, slug: l.slug })) },
           history: { create: { status: 'EN_ATTENTE', author: 'CLIENT' } },
@@ -119,10 +123,12 @@ export async function cancelMine(userId: number, number: string) {
   return withLink(updated)
 }
 
-export async function setStatus(number: string, to: OrderStatus) {
+export async function setStatus(number: string, to: OrderStatus, code?: string) {
   const o = await prisma.order.findUnique({ where: { number } })
   if (!o) throw notFound('Précommande')
   if (!TRANSITIONS[o.status as OrderStatus].includes(to)) throw new AppError(409, 'BAD_TRANSITION', 'Ce changement de statut n’est pas possible.')
+  // La remise se valide avec le code de la cliente : on ne confond pas deux précommandes.
+  if (to === 'TERMINEE' && o.code && code !== o.code) throw new AppError(400, 'BAD_CODE', 'Ce code ne correspond pas à cette précommande. Demandez-le de nouveau à la cliente.')
   const updated = await transition(o.id, o.status, to, 'ADMIN')
   toAdmins('order', { number, kind: 'updated' })
   toUser(updated.userId, 'order', { number, kind: 'updated' })
@@ -148,7 +154,7 @@ export async function adminOrders(q: z.output<typeof adminOrderQuery>) {
     }),
     ...(q.q && {
       OR: [
-        { number: { contains: q.q } }, { userId: { in: named } },
+        { number: { contains: q.q } }, { userId: { in: named } }, ...(/^\d{4}$/.test(q.q.trim()) ? [{ code: q.q.trim() }] : []),
         { items: { some: { name: { contains: q.q } } } }, { items: { some: { product: { searchText: { contains: normalizeText(q.q) } } } } },
         ...(digits.length >= 4 ? [{ user: { whatsapp: { contains: normalizeWhatsapp(q.q) ?? digits } } }] : []),
       ],
@@ -160,6 +166,8 @@ export async function adminOrders(q: z.output<typeof adminOrderQuery>) {
   ])
   return { items: rows.map(present), total, page: q.page, pages: Math.ceil(total / PAGE) }
 }
+/** Pastille du menu admin : les précommandes qui attendent une réponse de la boutique. */
+export const pendingCount = () => prisma.order.count({ where: { status: 'EN_ATTENTE' } })
 export async function adminOrder(number: string) {
   const o = await prisma.order.findUnique({ where: { number }, include })
   if (!o) throw notFound('Précommande')

@@ -47,7 +47,8 @@ export function useLive(user: User | null) {
         const n = JSON.parse(e.data) as { title: string; message: string; link: string }
         void qc.invalidateQueries({ queryKey: ['notifications'] })
         toast(n.title, { description: n.message, duration: admin ? 15_000 : 8000, action: { label: t('common.see'), onClick: () => go(n.link) } })
-        if (admin && soundOn()) chime()
+        // Un son pour la boutique comme pour les clientes ; on peut le couper (cloche barrée).
+        if (soundOn()) chime()
       })
     }
     // Un navigateur n'ouvre que 6 connexions par site : une page quittée, ou l'onglet caché d'une cliente, libère la sienne.

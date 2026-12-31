@@ -17,3 +17,11 @@ export function openWaitingTab(title: string, text: string) {
   } catch { /* l'écran d'attente est facultatif */ }
   return tab
 }
+
+/** Téléphone : l'application WhatsApp s'ouvre directement, sans page intermédiaire, et le site reste sur la confirmation. */
+export const isPhone = () => matchMedia('(pointer: coarse)').matches && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+/** https://wa.me/225…?text=… devient whatsapp://send?phone=225…&text=… */
+export function appLink(url: string) {
+  const u = new URL(url)
+  return `whatsapp://send?phone=${u.pathname.replace(/\D/g, '')}&text=${encodeURIComponent(u.searchParams.get('text') ?? '')}`
+}

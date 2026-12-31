@@ -13,6 +13,7 @@ import { api, initial } from '@/lib/api'
 import { wa, weekday } from '@/lib/format'
 import type { Home as HomeData, Shop } from '@/lib/types'
 import { mapEmbed, mapOpen, mapRoute, shopPlace } from '@/lib/maps'
+import { openState } from '@/lib/hours'
 import { cn } from '@/lib/utils'
 
 function Welcome() {
@@ -94,13 +95,6 @@ export default function Home() {
   )
 }
 
-/** Heure d'Abidjan, égale à l'UTC toute l'année. Rien n'est affiché tant que la boutique n'a pas confirmé ses horaires. */
-function openState(shop: Shop, now = new Date()) {
-  if (!shop.hoursSet) return null
-  const slot = shop.hours[now.getUTCDay()]
-  const time = now.toISOString().slice(11, 16)
-  return slot && time >= slot.open && time < slot.close ? { open: true, close: slot.close } : { open: false }
-}
 function HoursTable({ shop }: { shop: Shop }) {
   const { t } = useTranslation()
   const today = new Date().getUTCDay()

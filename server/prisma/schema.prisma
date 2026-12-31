@@ -88,6 +88,7 @@ model Order {
   number         String               @unique
   idempotencyKey String               @unique
   token          String?              @unique // lien secret du bon de précommande
+  code           String               @default("") // 4 chiffres, donnés par la cliente à la remise
   whatsappSentAt DateTime? // envoi automatique réussi
   userId         Int
   user           User                 @relation(fields: [userId], references: [id])

@@ -24,6 +24,8 @@ export const registerSchema = z.object({
 })
 export const loginSchema = z.object({ whatsapp, password: z.string().min(1).max(200) })
 export const profileSchema = z.object({ lastName: required(60), firstName: required(60), residence: text(120) })
+/** Le numéro sert à se connecter : il change seulement avec le mot de passe. */
+export const phoneSchema = z.object({ whatsapp, password: z.string().min(1).max(200) })
 export const prefsSchema = z.object({
   prefStatus: z.boolean(), prefNew: z.boolean(), prefPromo: z.boolean(), locale: z.enum(LOCALES),
 }).partial()
@@ -74,7 +76,7 @@ export const adminOrderQuery = z.object({
   status: z.enum(ORDER_STATUSES).optional(), mode: z.enum(MODES).optional(), q: text(80).optional(),
   from: z.iso.date().optional(), to: z.iso.date().optional(), page: z.coerce.number().int().min(1).default(1),
 })
-export const statusSchema = z.object({ status: z.enum(ORDER_STATUSES) })
+export const statusSchema = z.object({ status: z.enum(ORDER_STATUSES), code: z.string().trim().regex(/^\d{4}$/, 'code').optional() })
 export const statsQuery = z.object({ range: z.enum(['7d', '30d', '12m']).default('30d'), top: z.enum(['week', 'month']).default('month') })
 
 export const testimonialSchema = z.object({ text: required(600), rating: z.number().int().min(1).max(5) })

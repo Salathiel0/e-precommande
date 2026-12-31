@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Field, Input, Select } from '@/components/ui/field'
 import { Confirm } from '@/components/ui/overlay'
 import { useShop } from '@/hooks/data'
-import { api, errorText } from '@/lib/api'
+import { api, ApiError, errorText } from '@/lib/api'
 import { dateTime, dayDate, fcfa, fullDateTime, phone, wa } from '@/lib/format'
 import type { Order, Paged, Status } from '@/lib/types'
 import { Head, Panel, Table, useT } from './ui'
@@ -75,6 +75,9 @@ export function OrderPage() {
   const qc = useQueryClient()
   const [busy, setBusy] = useState<Status | null>(null)
   const [ask, setAsk] = useState(false)
+  // Remise : la cliente (ou le livreur) donne son code à 4 chiffres, la boutique le saisit.
+  const [code, setCode] = useState('')
+  const [codeError, setCodeError] = useState('')
   const { data: o, error, refetch } = useQuery({ queryKey: ['admin', 'order', number], queryFn: () => api.get<Order>(`/admin/orders/${number}`), staleTime: 0 })
   if (error && !o) return <ErrorState error={error} retry={refetch} />
   if (!o) return <Loading />
@@ -82,8 +85,9 @@ export function OrderPage() {
   const message = (x: Order) => wa(x.user.whatsapp, t(x.status === 'EN_ATTENTE' ? 'orders.msg' : x.status === 'PRETE' ? `orders.msg_PRETE_${x.mode}` : `orders.msg_${x.status}`, { name: x.user.firstName, number: x.number, shop: shop?.name ?? c('cart.theShop'), link: x.receiptUrl }))
   const change = async (status: Status) => {
     setBusy(status)
-    try { const next = await api.post<Order>(`/admin/orders/${number}/status`, { status }); qc.setQueryData(['admin', 'order', number], next); toast.success(t('orders.changed'), { duration: 10_000, action: { label: 'WhatsApp', onClick: () => window.open(message(next), '_blank', 'noopener') } }); void qc.invalidateQueries({ queryKey: ['admin'] }) }
-    catch (e) { toast.error(errorText(e)); void refetch() }
+    setCodeError('')
+    try { const next = await api.post<Order>(`/admin/orders/${number}/status`, { status, ...(status === 'TERMINEE' && o.code && { code }) }); setCode(''); qc.setQueryData(['admin', 'order', number], next); toast.success(t('orders.changed'), { duration: 10_000, action: { label: 'WhatsApp', onClick: () => window.open(message(next), '_blank', 'noopener') } }); void qc.invalidateQueries({ queryKey: ['admin'] }) }
+    catch (e) { if (e instanceof ApiError && e.code === 'BAD_CODE') setCodeError(errorText(e)); else { toast.error(errorText(e)); void refetch() } }
     finally { setBusy(null); setAsk(false) }
   }
   const forward = o.next.find((s) => s !== 'ANNULEE')
@@ -97,7 +101,12 @@ export function OrderPage() {
         <Panel title={t('nav.products')}><OrderItems order={o} link={false} /></Panel>
         <div className="grid gap-6">
           <Panel>
-            {o.next.length ? <div className="grid gap-2">{forward && <Button size="lg" loading={busy === forward} disabled={!!busy} onClick={() => change(forward)}>{action(forward)}</Button>}<Button variant="danger" disabled={!!busy} onClick={() => setAsk(true)}>{action('ANNULEE')}</Button></div> : <p className="text-muted-foreground">{t('orders.final')}</p>}
+            {o.next.length ? <div className="grid gap-2">{forward === 'TERMINEE' && o.code ? (
+              <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); if (!/^\d{4}$/.test(code)) return setCodeError(t('orders.codeRequired')); void change('TERMINEE') }}>
+                <Field label={t('orders.code')} hint={t(o.mode === 'RETRAIT' ? 'orders.codeHintShop' : 'orders.codeHintDelivery')} error={codeError}><Input inputMode="numeric" autoComplete="off" pattern="[0-9]*" maxLength={4} className="num text-2xl tracking-[0.3em]" value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 4)); setCodeError('') }} /></Field>
+                <Button type="submit" size="lg" loading={busy === 'TERMINEE'} disabled={!!busy}>{action('TERMINEE')}</Button>
+              </form>
+            ) : forward && <Button size="lg" loading={busy === forward} disabled={!!busy} onClick={() => change(forward)}>{action(forward)}</Button>}<Button variant="danger" disabled={!!busy} onClick={() => setAsk(true)}>{action('ANNULEE')}</Button></div> : <p className="text-muted-foreground">{t('orders.final')}</p>}
           </Panel>
           <Panel title={t('orders.client')}>
             <Link to={`/admin/clientes/${o.user.id}`} className="link text-lg">{o.user.firstName} {o.user.lastName}</Link><p className="num mt-1">{phone(o.user.whatsapp)}</p><p className="text-muted-foreground">{o.user.residence}</p>

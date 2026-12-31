@@ -5,14 +5,15 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { Empty, ErrorState, Loading, Photo, StatusBadge } from '@/components/bits'
-import { OrderItems, Tracking } from '@/components/OrderBits'
+import { Code, OrderItems, Tracking } from '@/components/OrderBits'
+import { InstallCard } from '@/components/InstallCard'
 import { PushCard } from '@/components/PushCard'
 import { Button } from '@/components/ui/button'
 import { Field, Input, PasswordInput, Textarea, Toggle } from '@/components/ui/field'
 import { Confirm } from '@/components/ui/overlay'
 import { useAuth, useMarkRead, useNotifications, useTitle } from '@/hooks/data'
 import { syncPush } from '@/hooks/push'
-import { api, errorText } from '@/lib/api'
+import { api, ApiError, errorText } from '@/lib/api'
 import { cart } from '@/lib/cart'
 import { dateTime, dayDate, fcfa, fullDateTime, longDate, phone } from '@/lib/format'
 import type { Order, Quote, ReviewState, User } from '@/lib/types'
@@ -88,6 +89,7 @@ export function OrderDetail() {
           <Tracking order={o} />
           <div className="mt-7 border-t pt-5"><p className="font-semibold">{t(o.mode === 'RETRAIT' ? 'account.pickup' : 'account.delivery')}</p><p className="mt-1 first-letter:uppercase">{o.pickupAt ? fullDateTime(o.pickupAt) : o.address}</p>{o.readyOn && (o.status === 'EN_ATTENTE' || o.status === 'CONFIRMEE') && <p className="mt-3 font-medium">{t('account.ready', { date: dayDate(o.readyOn) })}</p>}</div>
         </div>
+        {o.code && o.status !== 'TERMINEE' && o.status !== 'ANNULEE' && <Code code={o.code} mode={o.mode} className="mt-0" />}
         {o.status === 'TERMINEE' && <Review inline />}
         <div className="flex flex-wrap gap-3">
           {o.whatsappUrl && !(o.whatsappSentAt && o.status === 'EN_ATTENTE') && o.status !== 'TERMINEE' && o.status !== 'ANNULEE' && <Button asChild><a href={o.whatsappUrl} target="_blank" rel="noreferrer">{t(o.status === 'EN_ATTENTE' ? 'confirm.send' : 'home.whatsapp')}</a></Button>}
@@ -106,6 +108,7 @@ const useReview = () => useQuery({ queryKey: ['review'], queryFn: () => api.get<
 export function Reviews() {
   const { t } = useTranslation()
   useTitle(t('account.reviews'))
+  const { user } = useAuth()
   const { data, error, refetch } = useReview()
   if (error && !data) return <ErrorState error={error} retry={refetch} />
   if (!data) return <Loading className="py-0" />
@@ -113,9 +116,7 @@ export function Reviews() {
     <div className="grid gap-x-20 gap-y-12 lg:grid-cols-[1.4fr_1fr]">
       <div>
         <h1 className="text-3xl">{t('account.reviews')}</h1>
-        {data.allowed ? <Review /> : data.reason === 'PENDING' ? <p className="mt-3 max-w-prose">{t('account.reviewPending')}</p> : (
-          <Empty compact title={t('account.reviewNoOrder')} text={t('account.reviewNoOrderText')}><Button asChild variant="outline"><Link to="/compte">{t('account.orders')}</Link></Button></Empty>
-        )}
+        {user?.role === 'ADMIN' ? <p className="mt-3 max-w-prose">{t('account.reviewAdmin')}</p> : data.allowed ? <Review /> : <p className="mt-3 max-w-prose">{t('account.reviewPending')}</p>}
       </div>
       {data.mine.length > 0 && (
         <section>
@@ -179,6 +180,7 @@ export function Notifications() {
       </div>
       <div className="grid content-start gap-10">
         <PushCard />
+        <InstallCard />
         {user && <Preferences user={user} />}
       </div>
     </div>
@@ -227,11 +229,35 @@ export function Profile() {
         <Field label={t('auth.firstName')}><Input name="firstName" required maxLength={60} autoComplete="given-name" defaultValue={user!.firstName} /></Field>
         <Field label={t('auth.lastName')}><Input name="lastName" required maxLength={60} autoComplete="family-name" defaultValue={user!.lastName} /></Field>
         <Field label={t('auth.residence')}><Input name="residence" required maxLength={120} defaultValue={user!.residence} /></Field>
-        <Field label={t('auth.whatsapp')} hint={t('account.whatsappFixed')}><Input value={phone(user!.whatsapp)} readOnly className="bg-surface" /></Field>
         <Button type="submit" className="justify-self-start" loading={save.isPending}>{t('common.save')}</Button>
       </form>
-      <PasswordForm />
+      <div className="grid content-start gap-14">
+        <PhoneForm user={user!} />
+        <PasswordForm />
+      </div>
     </div>
+  )
+}
+/** Le numéro sert à se connecter : on le change en redonnant son mot de passe. */
+function PhoneForm({ user }: { user: User }) {
+  const { t } = useTranslation()
+  const qc = useQueryClient()
+  const [whatsapp, setWhatsapp] = useState('')
+  const [password, setPassword] = useState('')
+  const [errors, setErrors] = useState<{ whatsapp?: string; password?: string }>({})
+  const save = useMutation({
+    mutationFn: () => api.patch<{ user: User }>('/account/phone', { whatsapp, password }),
+    onSuccess: (r) => { qc.setQueryData(['me'], r.user); setWhatsapp(''); setPassword(''); toast.success(t('account.phoneChanged')) },
+    onError: (e) => { const m = errorText(e); setErrors(e instanceof ApiError && e.code === 'WRONG_PASSWORD' ? { password: m } : { whatsapp: m }) },
+  })
+  return (
+    <form noValidate className="grid content-start gap-5" onSubmit={(e) => { e.preventDefault(); const x = { ...(!whatsapp.trim() && { whatsapp: t('form.required') }), ...(!password && { password: t('form.required') }) }; setErrors(x); if (!Object.keys(x).length) save.mutate() }}>
+      <h2 className="text-3xl">{t('account.phoneTitle')}</h2>
+      <p className="-mt-2 text-muted-foreground">{t('account.phoneCurrent', { phone: phone(user.whatsapp) })}</p>
+      <Field label={t('account.newPhone')} hint={t('account.newPhoneHint')} error={errors.whatsapp}><Input type="tel" inputMode="tel" autoComplete="tel" maxLength={30} value={whatsapp} onChange={(e) => { setWhatsapp(e.target.value); setErrors({}) }} /></Field>
+      <Field label={t('account.currentPassword')} error={errors.password}><PasswordInput autoComplete="current-password" value={password} onChange={(e) => { setPassword(e.target.value); setErrors({}) }} /></Field>
+      <Button type="submit" className="justify-self-start" loading={save.isPending}>{t('account.changePhone')}</Button>
+    </form>
   )
 }
 export function PasswordForm() {

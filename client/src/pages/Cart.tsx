@@ -1,20 +1,22 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarClock, Info, Trash2 } from 'lucide-react'
+import { CalendarClock, Info, Trash2, WifiOff } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { Empty, ErrorState, Loading, PageTitle, Photo } from '@/components/bits'
+import { ClosedNote } from '@/components/OrderBits'
 import { Quantity } from '@/components/Quantity'
 import { Button } from '@/components/ui/button'
 import { Field, Input, Select, Textarea } from '@/components/ui/field'
 import { useAuth, useShop, useTitle } from '@/hooks/data'
+import { useOnline } from '@/hooks/online'
 import { api, ApiError, errorText } from '@/lib/api'
 import { cart, useCart } from '@/lib/cart'
 import { dayDate, fcfa, ymd } from '@/lib/format'
 import type { Mode, Order, Quote, QuoteLine, Shop } from '@/lib/types'
 import { cn, uuid } from '@/lib/utils'
-import { openWaitingTab } from '@/lib/whatsapp'
+import { appLink, isPhone, openWaitingTab } from '@/lib/whatsapp'
 
 /** Créneaux de 30 minutes dans les horaires du jour, sans ceux déjà passés. Abidjan est à UTC+0. */
 function slots(shop: Shop, date: string) {
@@ -84,6 +86,7 @@ function Checkout({ total, readyOn, blocked, refreshing }: { total: number; read
   const early = !!readyOn && !!draft.pickupDate && draft.pickupDate < readyOn
   const dateIssue = closed ? t('cart.closedDay') : early ? t('cart.tooEarly', { date: dayDate(readyOn) }) : undefined
   const admin = user?.role === 'ADMIN'
+  const online = useOnline()
 
   const validate = () => {
     const e: Record<string, string> = {}
@@ -102,25 +105,29 @@ function Checkout({ total, readyOn, blocked, refreshing }: { total: number; read
     const form = ev.currentTarget
     if (lock.current || blocked) return
     if (!validate()) { setTimeout(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()); return }
+    // Sans réseau, rien ne part : la cliente le sait tout de suite, et son panier reste intact.
+    if (!navigator.onLine) return void toast.error(t('cart.offline'))
     lock.current = true
     setBusy(true)
-    // L'onglet s'ouvre pendant le clic, sinon le navigateur le bloque. Il rejoint WhatsApp une fois la précommande enregistrée.
+    // WhatsApp s'ouvre dès l'envoi. Ordinateur : un onglet ouvert pendant le clic (sinon le navigateur le bloque),
+    // qui rejoint la conversation une fois la précommande enregistrée. Téléphone : l'application, ouverte plus bas.
     const direct = !!shop?.whatsapp && !shop.whatsappAuto
-    const tab = direct ? openWaitingTab(t('cart.opening'), t('cart.openingText', { shop: shop?.name ?? t('cart.theShop') })) : null
+    const phone = isPhone()
+    const tab = direct && !phone ? openWaitingTab(t('cart.opening'), t('cart.openingText', { shop: shop?.name ?? t('cart.theShop') })) : null
     try {
       const order = await api.post<Order>('/account/orders', {
         idempotencyKey: key.current, items, mode: draft.mode, note: draft.note,
         ...(draft.mode === 'RETRAIT' ? { pickupDate: draft.pickupDate, pickupTime: draft.pickupTime } : { address: draft.address }),
       })
-      const open = !!tab && !tab.closed && !!order.whatsappUrl && !order.whatsappSentAt
-      if (open) tab.location.href = order.whatsappUrl!
-      else tab?.close()
       qc.setQueryData(['order', order.number], order)
       void qc.invalidateQueries({ queryKey: ['orders'] })
-      await go(`/precommande/${order.number}`, { replace: true, state: { opened: direct } })
+      const send = direct && !!order.whatsappUrl && !order.whatsappSentAt
+      if (tab && !tab.closed && send) tab.location.href = order.whatsappUrl!
+      else tab?.close()
+      // La page passe d'abord à « Précommande enregistrée » : en revenant de WhatsApp, la cliente la retrouve.
+      await go(`/precommande/${order.number}`, { replace: true, state: { opened: send } })
       cart.clear()
-      // Onglet refusé par le navigateur : la page elle-même ouvre WhatsApp, et « Retour » ramène à la confirmation.
-      if (direct && !tab && order.whatsappUrl) location.assign(order.whatsappUrl)
+      if (send && phone) location.href = appLink(order.whatsappUrl!)
     } catch (e) {
       tab?.close()
       toast.error(errorText(e))
@@ -141,6 +148,7 @@ function Checkout({ total, readyOn, blocked, refreshing }: { total: number; read
         </div>
       </fieldset>
       <div className="mt-6 grid gap-5">
+        {shop && <ClosedNote shop={shop} className="mt-0" />}
         {readyOn && <p className="flex gap-3 bg-veil p-4 font-medium"><CalendarClock className="mt-0.5 size-5 shrink-0" aria-hidden />{t('cart.ready', { date: dayDate(readyOn) })}</p>}
         {draft.mode === 'RETRAIT' ? (
           <fieldset>
@@ -160,7 +168,7 @@ function Checkout({ total, readyOn, blocked, refreshing }: { total: number; read
       </div>
       <p className="mt-6 flex items-baseline justify-between border-t pt-5 text-xl font-semibold"><span>{t('common.total')}</span><span className={cn('num text-2xl transition-opacity', refreshing && 'opacity-50')}>{fcfa(total)}</span></p>
       {user && !admin ? (
-        <><Button type="submit" size="lg" className="mt-5 w-full" loading={busy} disabled={blocked || refreshing}>{t('cart.send')}</Button><p className="mt-3 text-sm text-muted-foreground">{t(shop?.whatsapp ? (shop.whatsappAuto ? 'cart.sendHintAuto' : 'cart.sendHint') : 'cart.sendHintNone')}</p></>
+        <>{!online && <p role="alert" className="mt-5 flex gap-3 font-medium text-destructive"><WifiOff className="mt-0.5 size-5 shrink-0" aria-hidden />{t('cart.offline')}</p>}<Button type="submit" size="lg" className="mt-5 w-full" loading={busy} disabled={blocked || refreshing || !online}>{t('cart.send')}</Button><p className="mt-3 text-sm text-muted-foreground">{t(shop?.whatsapp ? (shop.whatsappAuto ? 'cart.sendHintAuto' : 'cart.sendHint') : 'cart.sendHintNone')}</p></>
       ) : admin ? <p className="mt-5 font-medium">{t('cart.adminNote')}</p> : (
         <div className="mt-5"><h2 className="text-xl">{t('cart.loginTitle')}</h2><p className="mt-1 text-muted-foreground">{t('cart.loginText')}</p>
           <div className="mt-4 grid gap-2"><Button asChild size="lg"><Link to="/inscription?retour=/panier">{t('auth.register')}</Link></Button><Button asChild size="lg" variant="outline"><Link to="/connexion?retour=/panier">{t('auth.login')}</Link></Button></div></div>

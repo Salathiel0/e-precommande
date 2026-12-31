@@ -23,7 +23,7 @@ export function reminderTimes(pickupAt: Date) {
   }
 }
 
-type Due = { id: number; number: string; status: string; pickupAt: Date; createdAt: Date; user: { id: number; firstName: string; lastName: string; locale: string; prefStatus: boolean } }
+type Due = { id: number; number: string; code: string; status: string; pickupAt: Date; createdAt: Date; user: { id: number; firstName: string; lastName: string; locale: string; prefStatus: boolean } }
 
 async function remind(o: Due, when: ReminderWhen, at: Date, now: Date) {
   const field = when === 'eve' ? 'reminderEveAt' : 'reminderDayAt'
@@ -32,8 +32,11 @@ async function remind(o: Due, when: ReminderWhen, at: Date, now: Date) {
   // Une précommande passée après l'heure du rappel ne le reçoit pas : la cliente vient de choisir sa date.
   if (!count || o.createdAt >= at) return
   const time = formatTime(o.pickupAt)
-  if (o.user.prefStatus)
-    await notify([o.user.id], { type: 'REMINDER', link: `/compte/precommandes/${o.number}`, ...messages[o.user.locale as Locale].reminder(o.number, when, time) })
+  if (o.user.prefStatus) {
+    const dict = messages[o.user.locale as Locale], m = dict.reminder(o.number, when, time)
+    if (o.code) m.message += dict.code(o.code)
+    await notify([o.user.id], { type: 'REMINDER', link: `/compte/precommandes/${o.number}`, ...m })
+  }
   await notifyAdmins({
     type: 'REMINDER', link: `/admin/precommandes/${o.number}`,
     title: `Retrait ${when === 'eve' ? 'demain' : 'aujourd’hui'} : ${o.number}`,
@@ -49,7 +52,7 @@ export async function sendReminders(now = new Date()) {
       pickupAt: { gt: now, lte: new Date(now.getTime() + 48 * HOUR) },
       OR: [{ reminderEveAt: null }, { reminderDayAt: null }],
     },
-    select: { id: true, number: true, status: true, pickupAt: true, createdAt: true, reminderEveAt: true, reminderDayAt: true, user: { select: { id: true, firstName: true, lastName: true, locale: true, prefStatus: true } } },
+    select: { id: true, number: true, code: true, status: true, pickupAt: true, createdAt: true, reminderEveAt: true, reminderDayAt: true, user: { select: { id: true, firstName: true, lastName: true, locale: true, prefStatus: true } } },
   })
   let sent = 0
   for (const o of orders) {

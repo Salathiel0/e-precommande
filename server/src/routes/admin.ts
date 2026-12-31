@@ -38,9 +38,10 @@ adminRouter.delete('/categories/:id', async (q, res) => {
   res.json({ ok: true })
 })
 
+adminRouter.get('/orders/pending', async (_q, res) => { res.json({ count: await orders.pendingCount() }) })
 adminRouter.get('/orders', async (q, res) => { res.json(await orders.adminOrders(parse(s.adminOrderQuery, q.query))) })
 adminRouter.get('/orders/:number', async (q, res) => { res.json(await orders.adminOrder(q.params.number)) })
-adminRouter.post('/orders/:number/status', async (q, res) => { res.json(await orders.setStatus(q.params.number, parse(s.statusSchema, q.body).status)) })
+adminRouter.post('/orders/:number/status', async (q, res) => { const d = parse(s.statusSchema, q.body); res.json(await orders.setStatus(q.params.number, d.status, d.code)) })
 
 adminRouter.get('/clients', async (_q, res) => { res.json(await users.listClients()) })
 adminRouter.get('/clients/:id', async (q, res) => { res.json(await users.getClient(id(q.params))) })

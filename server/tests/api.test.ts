@@ -167,6 +167,29 @@ describe('précommandes', () => {
     const { body } = await c.post('/account/orders', delivery([{ productId: foulard.id, quantity: 1 }]))
     expect((await admin.post(`/admin/orders/${body.number}/status`, { status: 'TERMINEE' })).status).toBe(409)
   })
+  it('remet la précommande avec le code à 4 chiffres de la cliente', async () => {
+    const c = await client()
+    const { body } = await c.post('/account/orders', delivery([{ productId: foulard.id, quantity: 1 }]))
+    expect(body.code).toMatch(/^\d{4}$/)
+    expect((await c.get(`/account/orders/${body.number}`)).body.code).toBe(body.code)
+    for (const s of ['CONFIRMEE', 'PRETE']) expect((await admin.post(`/admin/orders/${body.number}/status`, { status: s })).status).toBe(200)
+    const ready = (await c.get('/account/notifications')).body.items[0]
+    expect(ready.message).toContain(body.code)
+    expect((await admin.get(`/admin/orders?q=${body.code}`)).body.items.map((o: { number: string }) => o.number)).toContain(body.number)
+    expect((await admin.get('/admin/orders/pending')).body.count).toBeGreaterThanOrEqual(0)
+    const wrong = body.code === '0000' ? '1111' : '0000'
+    const no = await admin.post(`/admin/orders/${body.number}/status`, { status: 'TERMINEE', code: wrong })
+    expect([no.status, no.body.error.code]).toEqual([400, 'BAD_CODE'])
+    expect((await admin.post(`/admin/orders/${body.number}/status`, { status: 'TERMINEE' })).body.error.code).toBe('BAD_CODE')
+    const ok = await admin.post(`/admin/orders/${body.number}/status`, { status: 'TERMINEE', code: body.code })
+    expect([ok.status, ok.body.status]).toEqual([200, 'TERMINEE'])
+  })
+  it('compte les précommandes en attente pour le menu admin', async () => {
+    const before = (await admin.get('/admin/orders/pending')).body.count
+    await (await client()).post('/account/orders', delivery([{ productId: foulard.id, quantity: 1 }]))
+    expect((await admin.get('/admin/orders/pending')).body.count).toBe(before + 1)
+    expect((await (await client()).get('/admin/orders/pending')).status).toBe(403)
+  })
   it('retrouve une précommande par nom complet, sans les accents', async () => {
     const b = await browser()
     await b.post('/auth/register', { firstName: 'Aïcha', lastName: 'Koné', whatsapp: '0799999901', residence: 'Cocody', password: PASSWORD })
@@ -194,15 +217,28 @@ describe('précommandes', () => {
     expect((await b.get(`/account/orders/${body.number}`)).status).toBe(404)
     expect((await b.post(`/account/orders/${body.number}/cancel`)).status).toBe(404)
   })
-  it('prépare un message WhatsApp complet', async () => {
+  it('prépare un message WhatsApp court, avec le lien du bon en photo', async () => {
     await admin.put('/admin/shop', { whatsapp: '+2250100000009' })
     const c = await client()
     const r = await c.post('/account/orders', delivery([{ productId: robe.id, quantity: 2, size: 'M' }], { note: 'Merci' }))
     const url = new URL(r.body.whatsappUrl)
     const text = url.searchParams.get('text')!
     expect(url.pathname).toBe('/2250100000009')
-    for (const part of [r.body.number, 'Test Cliente', '*Robe Été*, taille M', '2 × 15 000 FCFA', '/bon/', '30 000 FCFA', 'Cocody, rue des Jardins', 'frais de livraison', 'Merci'])
-      expect(text).toContain(part)
+    for (const part of [r.body.number, 'Test Cliente', '/bon/', '30 000 FCFA', 'Livraison']) expect(text).toContain(part)
+    // Le détail est sur le bon : le texte reste court, et le lien du bon vient en tête pour son aperçu.
+    expect(text).not.toContain('Robe Été')
+    expect(text.split('\n')[1]).toMatch(/\/bon\/[a-f0-9]+$/)
+  })
+})
+
+describe('compte', () => {
+  it('change le numéro WhatsApp avec le mot de passe, sans prendre celui d’une autre', async () => {
+    const c = await client()
+    expect((await c.patch('/account/phone', { whatsapp: '0788888803', password: 'mauvais' })).body.error.code).toBe('WRONG_PASSWORD')
+    expect((await c.patch('/account/phone', { whatsapp: '01 00 00 00 00', password: PASSWORD })).body.error.code).toBe('WHATSAPP_TAKEN')
+    const ok = await c.patch('/account/phone', { whatsapp: '07 88 88 88 03', password: PASSWORD })
+    expect([ok.status, ok.body.user.whatsapp]).toEqual([200, '+2250788888803'])
+    expect((await (await browser()).post('/auth/login', { whatsapp: '0788888803', password: PASSWORD })).status).toBe(200)
   })
 })
 
@@ -210,12 +246,12 @@ describe('témoignages', () => {
   it('viennent des clientes, et l’admin choisit ceux qui s’affichent', async () => {
     const c = await client()
     const review = { rating: 5, text: 'Très belle robe' }
-    expect((await c.get('/account/testimonial')).body).toMatchObject({ allowed: false, reason: 'NO_ORDER', mine: [] })
-    expect((await c.post('/account/testimonial', review)).body.error.code).toBe('REVIEW_NOT_ALLOWED')
-    const { body } = await c.post('/account/orders', delivery([{ productId: foulard.id, quantity: 1 }]))
-    await prisma.order.update({ where: { number: body.number }, data: { status: 'TERMINEE' } })
+    // Toute cliente inscrite peut écrire, sans précommande terminée ; le compte de la boutique, non.
+    expect((await c.get('/account/testimonial')).body).toMatchObject({ allowed: true, reason: null, mine: [] })
+    expect((await admin.post('/account/testimonial', review)).body.error.code).toBe('REVIEW_NOT_ALLOWED')
     expect((await c.post('/account/testimonial', review)).status).toBe(201)
     expect((await c.get('/account/testimonial')).body).toMatchObject({ allowed: false, reason: 'PENDING', mine: [{ text: review.text, status: 'EN_ATTENTE' }] })
+    expect((await c.post('/account/testimonial', review)).body.error.code).toBe('REVIEW_PENDING')
     expect((await (await client()).get('/account/testimonial')).body.mine).toEqual([])
     expect((await admin.post('/admin/testimonials', { ...review, firstName: 'Inventée', consent: true })).status).toBe(404)
 

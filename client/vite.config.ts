@@ -8,5 +8,9 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': path.resolve(import.meta.dirname, './src') } },
   server: { port: 5173, strictPort: true, proxy: { '/api': api, '/uploads': api, '/bon': api, '/manifest.webmanifest': api } },
-  build: { target: 'es2022', manifest: true },
+  build: {
+    target: 'es2022', manifest: true,
+    // Les bibliothèques changent rarement : à chaque mise à jour du site, seul le code de la boutique est retéléchargé.
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'vendor', test: /node_modules[\\/](react|react-dom|scheduler|react-router|@tanstack|i18next|react-i18next|sonner|tailwind-merge)[\\/]/ }] } } },
+  },
 })

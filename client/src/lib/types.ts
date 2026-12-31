@@ -22,12 +22,12 @@ export type ProductPage = { items: Product[]; total: number; page: number; pages
 export type QuoteLine = { productId: number; quantity: number; size: string | null; issue: 'UNAVAILABLE' | 'SIZE' | null; sizes: string[]; name: string; slug: string; price: number; image: string | null; lineTotal: number }
 export type Order = {
   id: number; number: string; mode: Mode; pickupAt: string | null; readyOn: string | null; address: string | null; note: string | null; total: number; status: Status
-  createdAt: string; next: Status[]; whatsappUrl?: string | null; receiptUrl?: string; whatsappSentAt: string | null
+  createdAt: string; next: Status[]; whatsappUrl?: string | null; receiptUrl?: string; whatsappSentAt: string | null; code: string
   items: { id: number; productId: number | null; name: string; price: number; size: string | null; quantity: number; image: string | null; slug: string }[]
   history: { id: number; status: Status; author: string; createdAt: string }[]
   user: { id: number; firstName: string; lastName: string; whatsapp: string; residence: string }
 }
 export type Notif = { id: number; type: string; title: string; message: string; link: string | null; read: boolean; createdAt: string }
 export type Paged<T> = { items: T[]; total: number; page: number; pages: number }
-export type ReviewState = { allowed: boolean; reason: 'NO_ORDER' | 'PENDING' | null; mine: { id: number; text: string; rating: number; status: Testimonial['status']; createdAt: string }[] }
+export type ReviewState = { allowed: boolean; reason: 'PENDING' | null; mine: { id: number; text: string; rating: number; status: Testimonial['status']; createdAt: string }[] }
 export type Testimonial = { id: number; firstName: string; text: string; rating: number; status: 'EN_ATTENTE' | 'PUBLIE' | 'REFUSE'; createdAt: string }
