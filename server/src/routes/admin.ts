@@ -11,6 +11,7 @@ import { sendPromo } from '../services/notifications'
 import * as orders from '../services/orders'
 import { publicShop, updateShop } from '../services/shop'
 import { getStats } from '../services/stats'
+import { pendingReviews } from '../services/testimonials'
 import * as users from '../services/users'
 
 export const adminRouter = Router()
@@ -47,6 +48,7 @@ adminRouter.get('/clients', async (_q, res) => { res.json(await users.listClient
 adminRouter.get('/clients/:id', async (q, res) => { res.json(await users.getClient(id(q.params))) })
 adminRouter.post('/clients/:id/reset-link', async (q, res) => { res.status(201).json({ link: await users.createResetLink(id(q.params)) }) })
 
+adminRouter.get('/testimonials/pending', async (_q, res) => { res.json({ count: await pendingReviews() }) })
 adminRouter.get('/testimonials', async (_q, res) => { res.json(await prisma.testimonial.findMany({ orderBy: { id: 'desc' } })) })
 adminRouter.patch('/testimonials/:id', async (q, res) => {
   res.json(await prisma.testimonial.update({ where: { id: id(q.params) }, data: parse(s.testimonialStatus, q.body) }))

@@ -24,6 +24,7 @@
     "demo:add": "npm run demo:add -w server",
     "demo:clear": "npm run demo:clear -w server",
     "backup": "npm run backup -w server",
+    "whatsapp:test": "npm run whatsapp:test -w server",
     "admin:reset": "npm run admin:reset -w server"
   },
   "devDependencies": {

@@ -5,16 +5,18 @@ import { messages } from '../lib/messages'
 import { prisma } from '../lib/prisma'
 import { formatFcfa } from '../lib/text'
 import { toUser } from './events'
+import { assertImages } from './images'
 
 const pushReady = !!(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY)
 if (pushReady) webpush.setVapidDetails(env.VAPID_SUBJECT, env.VAPID_PUBLIC_KEY, env.VAPID_PRIVATE_KEY)
 
-type Payload = { title: string; message: string; link: string; type: string }
+type Payload = { title: string; message: string; link: string; type: string; image?: string | null }
 
 async function push(userIds: number[], p: Payload) {
   if (!pushReady || env.isTest || !userIds.length) return
   const subs = await prisma.pushSubscription.findMany({ where: { userId: { in: userIds } } })
-  const body = JSON.stringify({ title: p.title, body: p.message, link: p.link, tag: p.type + p.link })
+  // La photo voyage en JPEG : tous les téléphones l'affichent dans la notification.
+  const body = JSON.stringify({ title: p.title, body: p.message, link: p.link, tag: p.type + p.link, ...(p.image && { image: `${env.PUBLIC_URL}${p.image}-og.jpg` }) })
   for (let i = 0; i < subs.length; i += 20)
     await Promise.all(subs.slice(i, i + 20).map((s) =>
       webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, body, { TTL: 86400 }).catch(async (e) => {
@@ -49,8 +51,9 @@ export async function notifyAdmins(p: Payload) {
   await notify(admins.map((a) => a.id), p)
 }
 /** Uniquement les clientes qui ont accepté les promotions. */
-export async function sendPromo(d: { title: string; message: string; link?: string | null }) {
+export async function sendPromo(d: { title: string; message: string; link?: string | null; image?: string | null }) {
+  if (d.image) assertImages([d.image])
   const users = await prisma.user.findMany({ where: { role: 'CLIENT', prefPromo: true }, select: { id: true } })
-  await notify(users.map((u) => u.id), { type: 'PROMO', title: d.title, message: d.message, link: d.link || '/catalogue' })
+  await notify(users.map((u) => u.id), { type: 'PROMO', title: d.title, message: d.message, link: d.link || '/catalogue', image: d.image || null })
   return users.length
 }

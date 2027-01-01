@@ -186,14 +186,14 @@ export function Notifications() {
     </div>
   )
 }
-export function NotifList({ items, onOpen }: { items: { id: number; title: string; message: string; link: string | null; read: boolean; createdAt: string }[]; onOpen: (id: number) => void }) {
+export function NotifList({ items, onOpen }: { items: { id: number; title: string; message: string; link: string | null; image?: string | null; read: boolean; createdAt: string }[]; onOpen: (id: number) => void }) {
   return (
     <ul className="mt-4 border-t">
       {items.map((n) => (
         <li key={n.id} className="border-b">
           <Link to={n.link ?? '#'} onClick={() => !n.read && onOpen(n.id)} className="grid grid-cols-[0.75rem_1fr] gap-3 py-4 hover:bg-surface">
             <span aria-hidden className={cn('mt-2 size-2.5 rounded-full', !n.read && 'bg-brand')} />
-            <span><span className={cn('block', n.read ? 'font-medium' : 'font-bold')}>{n.title}</span><span className="block">{n.message}</span><span className="num text-sm text-muted-foreground">{dateTime(n.createdAt)}</span></span>
+            <span><span className={cn('block', n.read ? 'font-medium' : 'font-bold')}>{n.title}</span><span className="block">{n.message}</span>{n.image && <Photo src={n.image} alt="" sizes="(min-width: 1024px) 24rem, 80vw" ratio="aspect-[1.91/1]" className="my-2 max-w-sm object-center" />}<span className="num text-sm text-muted-foreground">{dateTime(n.createdAt)}</span></span>
           </Link>
         </li>
       ))}

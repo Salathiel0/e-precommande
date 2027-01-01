@@ -6,7 +6,7 @@
   "home": {
     "giveReview": "写评价",
     "title": "从衣架上取下你的下一套穿搭", "lead": "在线挑选，几分钟完成预订，然后到店取货或送货上门。",
-    "rail": "精选单品", "pick": "移到前面：{{name}}", "see": "查看商品", "register": "创建账户", "login": "登录", "guest": "以访客身份继续", "browse": "浏览全部商品", "pause": "暂停自动播放", "play": "继续自动播放", "railHint": "左右滑动切换商品",
+    "rail": "精选单品", "pick": "移到前面：{{name}}", "see": "查看商品", "register": "创建账户", "login": "登录", "guest": "先随便看看", "browse": "浏览全部商品", "pause": "暂停自动播放", "play": "继续自动播放", "railHint": "左右滑动切换商品",
     "emptyTitle": "衣架上还没有衣服", "emptyText": "首批商品即将上架。联系店铺，到货时会通知你。",
     "categories": "从哪里开始？", "items_other": "{{count}} 件商品", "new": "新到商品", "allNew": "查看全部商品",
     "how": "三个步骤，无需在线付款", "step1": "挑选", "step1Text": "浏览商品，把合适的尺码放入购物袋。随便看看不需要账户。",
@@ -24,7 +24,7 @@
   "product": { "recent": "最近浏览", "ready": "今天预订，预计{{date}}左右可取。", "ask": "在 WhatsApp 上咨询", "question": "你好，我想咨询“{{name}}”：{{url}}", "questionSize": "你好，我想咨询“{{name}}”（尺码 {{size}}）：{{url}}",
     "photo": "{{name}}，照片 {{n}}", "showPhoto": "查看照片 {{n}}", "zoom": "放大照片", "zoomHint": "轻触照片可放大", "chooseSize": "选择尺码", "sizeError": "请先选择尺码，再加入购物袋。", "oneSize": "均码",
     "less": "减少数量", "more": "增加数量", "add": "加入购物袋", "added": "{{name}} 已加入购物袋。", "seeCart": "查看购物袋", "noPay": "无需在线付款。店铺会通过 WhatsApp 确认你的预订。", "related": "同类商品",
-    "goneTitle": "这件商品已下架", "goneText": "它可能已从商品目录中移除。还有其他款式等你发现。", "share": "分享"
+    "goneTitle": "这件商品已下架", "goneText": "它可能已从商品目录中移除。还有其他款式等你发现。", "share": "分享", "signup": "请先创建账户再预订。商品已为你保留在购物袋中。"
   },
   "cart": { "theShop": "店铺", "sendHintAuto": "店铺会在本站和 WhatsApp 上同时收到，无需其他操作。", "ready": "据店铺估计，全部商品约在{{date}}备好。", "tooEarly": "商品届时还未备好，请选择{{date}}或之后的日期。",
     "title": "你的购物袋", "emptyTitle": "购物袋是空的", "emptyText": "从商品目录中添加商品，准备你的预订。", "unavailable": "这件商品已无法预订。请移除后继续。", "sizeIssue": "这个尺码已不再提供。请移除商品，再选择其他尺码。",

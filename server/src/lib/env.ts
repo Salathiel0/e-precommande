@@ -38,8 +38,9 @@ export const env = {
   uploadDir: parsed.data.UPLOAD_DIR ? path.resolve(parsed.data.UPLOAD_DIR) : path.join(serverRoot, 'uploads'),
   clientDist: path.resolve(serverRoot, '../client/dist'),
   origins: [...parsed.data.CORS_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean), parsed.data.PUBLIC_URL],
-  // Envoi automatique des précommandes, si l'API de Meta est réglée.
-  get whatsappAuto(): boolean { return !!(this.WHATSAPP_TOKEN && this.WHATSAPP_PHONE_ID) },
+  // Envoi automatique des précommandes, si l'API de Meta est réglée. Le modèle est obligatoire : sans lui, Meta
+  // accepte le message sans le livrer, et la cliente croirait à tort que la boutique l'a reçu.
+  get whatsappAuto(): boolean { return !!(this.WHATSAPP_TOKEN && this.WHATSAPP_PHONE_ID && this.WHATSAPP_TEMPLATE) },
   // Le cookie « secure » suit l'adresse publique : HTTPS en ligne, HTTP en local.
   secureCookies: parsed.data.PUBLIC_URL.startsWith('https://'),
 }

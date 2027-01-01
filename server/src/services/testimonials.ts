@@ -1,5 +1,7 @@
 import { AppError } from '../lib/errors'
 import { prisma } from '../lib/prisma'
+import { toAdmins } from './events'
+import { notifyAdmins } from './notifications'
 
 /**
  * Toute cliente inscrite peut donner son avis, un seul à la fois en attente de relecture.
@@ -15,4 +17,8 @@ export async function addReview(user: { id: number; firstName: string; role: str
   if (user.role !== 'CLIENT') throw new AppError(403, 'REVIEW_NOT_ALLOWED', 'Le compte de la boutique ne peut pas donner d’avis.')
   if (!(await reviewState(user.id)).allowed) throw new AppError(403, 'REVIEW_PENDING', 'Votre avis précédent est en cours de relecture par la boutique.')
   await prisma.testimonial.create({ data: { ...d, userId: user.id, firstName: user.firstName } })
+  toAdmins('order', { kind: 'review' })
+  await notifyAdmins({ type: 'REVIEW', link: '/admin/temoignages', title: 'Nouvel avis à relire', message: `${user.firstName}, ${d.rating}/5` }).catch((e) => console.error(e))
 }
+/** Avis pas encore relus : le compteur de l'onglet Témoignages. */
+export const pendingReviews = () => prisma.testimonial.count({ where: { status: 'EN_ATTENTE' } })

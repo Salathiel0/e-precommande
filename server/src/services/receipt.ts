@@ -130,3 +130,9 @@ li img,.vide{width:5rem;height:6.25rem;object-fit:cover;object-position:top;back
 <a class="lien" href="${e(url)}.jpg">Voir le bon en image</a>
 </main></body></html>`
 }
+
+/** Bon introuvable : lien incomplet, ou précommande effacée. */
+export const receiptMissing = () => `<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bon introuvable</title><meta name="robots" content="noindex, nofollow"><link rel="icon" href="/favicon.svg">
+<style>:root{color-scheme:light dark}body{margin:0;font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}main{max-width:32rem;margin:0 auto;padding:3rem 1rem}h1{font-size:1.75rem;line-height:1.1;margin:0 0 .75rem}a{display:inline-flex;align-items:center;min-height:2.75rem;margin-top:1rem;font-weight:600;color:inherit;text-underline-offset:4px}</style>
+</head><body><main><h1>Bon introuvable</h1><p>Ce lien est incomplet ou n’est plus valable. Vérifiez qu’il a été copié en entier, ou retrouvez vos précommandes dans votre compte.</p><a href="/compte">Mes précommandes</a></main></body></html>`

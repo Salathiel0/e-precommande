@@ -47,11 +47,11 @@ export const deleteImage = (url: string) =>
 /** Efface les fichiers qui ne servent plus nulle part, y compris dans l'historique des précommandes. */
 export async function cleanupImages(urls: (string | null | undefined)[]) {
   for (const url of new Set(urls.filter((u): u is string => !!u))) {
-    const [a, b, c, shop] = await Promise.all([
+    const [a, b, c, d, shop] = await Promise.all([
       prisma.productImage.count({ where: { url } }), prisma.orderItem.count({ where: { image: url } }),
-      prisma.category.count({ where: { image: url } }), prisma.shopSettings.findUnique({ where: { id: 1 } }),
+      prisma.category.count({ where: { image: url } }), prisma.notification.count({ where: { image: url } }), prisma.shopSettings.findUnique({ where: { id: 1 } }),
     ])
-    if (!a && !b && !c && shop?.logo !== url && !shop?.photos.includes(url)) await deleteImage(url)
+    if (!a && !b && !c && !d && shop?.logo !== url && !shop?.photos.includes(url)) await deleteImage(url)
   }
 }
 export function assertImages(urls: string[]) {

@@ -48,7 +48,10 @@ export default function AdminApp() {
   )
 }
 /** Nouvelles précommandes, en attente de réponse : la pastille se met à jour avec le flux temps réel (clé « admin »). */
-const usePending = () => useQuery({ queryKey: ['admin', 'pending'], queryFn: () => api.get<{ count: number }>('/admin/orders/pending'), staleTime: 30_000, refetchInterval: 60_000 }).data?.count ?? 0
+const useCount = (what: 'orders' | 'testimonials') => useQuery({ queryKey: ['admin', 'pending', what], queryFn: () => api.get<{ count: number }>(`/admin/${what}/pending`), staleTime: 30_000, refetchInterval: 60_000 }).data?.count ?? 0
+/** Précommandes en attente de réponse et avis à relire. */
+const usePending = () => { const orders = useCount('orders'), reviews = useCount('testimonials'); return { orders, reviews, any: orders + reviews > 0 } }
+const Badge = ({ n, label }: { n: number; label: string }) => n > 0 ? <span className="num grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-sm font-bold text-primary-foreground" aria-label={label}>{n > 99 ? '99+' : n}</span> : null
 const LINKS = [['', 'dashboard'], ['/precommandes', 'orders'], ['/articles', 'products'], ['/categories', 'categories'], ['/clientes', 'clients'], ['/temoignages', 'testimonials'], ['/messages', 'messages'], ['/boutique', 'shop'], ['/compte', 'settings']] as const
 
 function Nav({ onPick }: { onPick?: () => void }) {
@@ -61,7 +64,8 @@ function Nav({ onPick }: { onPick?: () => void }) {
       {LINKS.map(([to, k]) => (
         <NavLink key={k} to={`/admin${to}`} end={!to} onClick={onPick} className={({ isActive }) => cn(item, 'justify-between gap-2', isActive && 'bg-veil font-bold hover:bg-veil')}>
           {t(`nav.${k}`)}
-          {k === 'orders' && pending > 0 && <span className="num grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-sm font-bold text-primary-foreground" aria-label={t('nav.pending', { count: pending })}>{pending > 99 ? '99+' : pending}</span>}
+          {k === 'orders' && <Badge n={pending.orders} label={t('nav.pending', { count: pending.orders })} />}
+          {k === 'testimonials' && <Badge n={pending.reviews} label={t('nav.reviewsPending', { count: pending.reviews })} />}
         </NavLink>
       ))}
       <div className="mt-auto border-t pt-2"><Link to="/" className={item}>{t('nav.site')}</Link><button type="button" onClick={logout} className={cn(item, 'w-full gap-2')}><LogOut className="size-4" aria-hidden />{t('account.logout', { ns: 'common' })}</button></div>
@@ -87,7 +91,7 @@ function Layout() {
       <div className="min-w-0">
         <OfflineNote />
         <header className="sticky top-0 z-30 flex h-16 items-center gap-1 border-b bg-background px-3 lg:px-8">
-          <Button variant="quiet" size="icon" className="relative lg:hidden" aria-label={pending ? `${t('nav.menu')}, ${t('nav.pending', { count: pending })}` : t('nav.menu')} onClick={() => setMenu(true)}><Menu />{pending > 0 && <span aria-hidden className="absolute right-1.5 top-1.5 size-2.5 rounded-full bg-primary" />}</Button>
+          <Button variant="quiet" size="icon" className="relative lg:hidden" aria-label={[t('nav.menu'), pending.orders && t('nav.pending', { count: pending.orders }), pending.reviews && t('nav.reviewsPending', { count: pending.reviews })].filter(Boolean).join(', ')} onClick={() => setMenu(true)}><Menu />{pending.any && <span aria-hidden className="absolute right-1.5 top-1.5 size-2.5 rounded-full bg-primary" />}</Button>
           <Link to="/admin" className="flex min-h-11 min-w-0 items-center lg:hidden"><Logo className="text-lg" /></Link>
           <div className="ml-auto flex items-center">
             <Button variant="quiet" size="icon" aria-pressed={sound} aria-label={t('bar.sound')} title={t(sound ? 'bar.soundOn' : 'bar.soundOff')} onClick={() => { setSound(!sound); set(!sound); if (!sound) chime() }}>{sound ? <Volume2 /> : <VolumeX />}</Button>

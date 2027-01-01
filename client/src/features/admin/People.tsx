@@ -1,10 +1,10 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, MessageCircle, Star, Trash2 } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { ArrowLeft, MessageCircle, Star, Trash2, X } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { toast } from 'sonner'
-import { Empty, ErrorState, Loading, StatusBadge } from '@/components/bits'
+import { Empty, ErrorState, Loading, Photo, StatusBadge } from '@/components/bits'
 import { Button } from '@/components/ui/button'
 import { Checkbox, Field, Input, Select, Textarea } from '@/components/ui/field'
 import { Confirm, Dialog } from '@/components/ui/overlay'
@@ -12,7 +12,7 @@ import { useCategories, useShop } from '@/hooks/data'
 import { api, errorText } from '@/lib/api'
 import { dateTime, fcfa, longDate, phone, wa } from '@/lib/format'
 import type { Status, Testimonial } from '@/lib/types'
-import { Head, Panel, Table, useT } from './ui'
+import { Head, Panel, Table, UploadButton, useT } from './ui'
 
 type Client = { id: number; firstName: string; lastName: string; whatsapp: string; residence: string; createdAt: string; orders: number; value: number }
 type ClientDetail = Client & { history: { number: string; status: Status; mode: 'RETRAIT' | 'LIVRAISON'; total: number; createdAt: string }[] }
@@ -112,14 +112,15 @@ export function Messages() {
   const t = useT()
   const { data, error, refetch } = useQuery({ queryKey: ['admin', 'promo'], queryFn: () => api.get<{ audience: number }>('/admin/promo'), staleTime: 0 })
   const categories = useCategories().data ?? []
-  const [d, setD] = useState({ title: '', message: '', link: '/catalogue' })
+  const empty = { title: '', message: '', link: '/catalogue', image: null as string | null }
+  const [d, setD] = useState(empty)
   const [ask, setAsk] = useState(false)
   const [bad, setBad] = useState(false)
   const [busy, setBusy] = useState(false)
   if (error && !data) return <ErrorState error={error} retry={refetch} />
   if (!data) return <Loading />
   const n = data.audience
-  const send = async () => { setBusy(true); try { const { sent } = await api.post<{ sent: number }>('/admin/promo', d); toast.success(t('messages.sent', { count: sent })); setD({ title: '', message: '', link: '/catalogue' }) } catch (e) { toast.error(errorText(e)) } setBusy(false); setAsk(false) }
+  const send = async () => { setBusy(true); try { const { sent } = await api.post<{ sent: number }>('/admin/promo', d); toast.success(t('messages.sent', { count: sent })); setD(empty) } catch (e) { toast.error(errorText(e)) } setBusy(false); setAsk(false) }
   const required = (v: string) => (bad && !v.trim() ? t('form.required', { ns: 'common' }) : undefined)
   return (
     <>
@@ -130,10 +131,15 @@ export function Messages() {
           <Field label={t('messages.title')} error={required(d.title)}><Input maxLength={60} value={d.title} onChange={(e) => setD({ ...d, title: e.target.value })} /></Field>
           <Field label={t('messages.text')} error={required(d.message)}><Textarea maxLength={240} value={d.message} onChange={(e) => setD({ ...d, message: e.target.value })} /></Field>
           <Field label={t('messages.link')}><Select value={d.link} onChange={(e) => setD({ ...d, link: e.target.value })}><option value="/catalogue">{t('messages.linkCatalog')}</option>{categories.map((x) => <option key={x.id} value={`/catalogue?categorie=${x.slug}`}>{x.name}</option>)}</Select></Field>
+          <Field label={t('messages.photo')} optional hint={t('messages.photoHint')}>
+            {d.image ? (
+              <div className="relative max-w-sm"><Photo src={d.image} alt="" sizes="24rem" ratio="aspect-[1.91/1]" className="object-center" /><Button type="button" variant="outline" size="icon" className="absolute right-2 top-2 bg-background" aria-label={t('messages.photoRemove')} onClick={() => setD({ ...d, image: null })}><X /></Button></div>
+            ) : <UploadButton label={t('messages.photoAdd')} className="max-w-sm" onUploaded={([url]) => setD({ ...d, image: url })} />}
+          </Field>
           <Button type="submit" size="lg" disabled={!n}>{t('messages.send')}</Button>
         </form>
       </div>
-      <Dialog open={ask} onOpenChange={setAsk} title={t('messages.confirmTitle')} description={t('messages.confirmText', { count: n })}><p className="font-semibold">{d.title}</p><p className="mt-1">{d.message}</p><Button className="mt-5 w-full" size="lg" loading={busy} onClick={send}>{t('messages.send')}</Button></Dialog>
+      <Dialog open={ask} onOpenChange={setAsk} title={t('messages.confirmTitle')} description={t('messages.confirmText', { count: n })}>{d.image && <Photo src={d.image} alt="" sizes="28rem" ratio="aspect-[1.91/1]" className="mb-3 object-center" />}<p className="font-semibold">{d.title}</p><p className="mt-1">{d.message}</p><Button className="mt-5 w-full" size="lg" loading={busy} onClick={send}>{t('messages.send')}</Button></Dialog>
     </>
   )
 }

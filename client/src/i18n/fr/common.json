@@ -9,7 +9,7 @@
   "home": {
     "giveReview": "Donner mon avis",
     "title": "Décrochez votre prochaine tenue", "lead": "Choisissez en ligne, précommandez en quelques minutes, puis venez chercher votre tenue ou faites-vous livrer.",
-    "rail": "Articles phares", "pick": "Mettre en avant : {{name}}", "see": "Voir l’article", "register": "Créer un compte", "login": "Se connecter", "guest": "Continuer en tant qu’invitée", "browse": "Parcourir le catalogue", "pause": "Arrêter le défilement", "play": "Relancer le défilement", "railHint": "Faites glisser pour changer d’article",
+    "rail": "Articles phares", "pick": "Mettre en avant : {{name}}", "see": "Voir l’article", "register": "Créer un compte", "login": "Se connecter", "guest": "Regarder sans compte", "browse": "Parcourir le catalogue", "pause": "Arrêter le défilement", "play": "Relancer le défilement", "railHint": "Faites glisser pour changer d’article",
     "emptyTitle": "Le portant est encore vide", "emptyText": "Les premiers articles arrivent bientôt. Écrivez à la boutique pour être prévenue.",
     "categories": "Par quoi commencer ?", "items_one": "{{count}} article", "items_other": "{{count}} articles", "new": "Tout juste arrivés", "allNew": "Voir tout le catalogue",
     "how": "Trois étapes, sans payer en ligne", "step1": "Choisissez", "step1Text": "Parcourez le catalogue et mettez vos tailles au panier. Aucun compte n’est nécessaire pour regarder.",
@@ -27,7 +27,7 @@
   "product": { "recent": "Vus récemment", "ready": "Disponible vers le {{date}} si vous précommandez aujourd’hui.", "ask": "Poser une question sur WhatsApp", "question": "Bonjour, j’ai une question sur « {{name}} » : {{url}}", "questionSize": "Bonjour, j’ai une question sur « {{name}} » en taille {{size}} : {{url}}",
     "photo": "{{name}}, photo {{n}}", "showPhoto": "Voir la photo {{n}}", "zoom": "Agrandir la photo", "zoomHint": "Touchez la photo pour zoomer", "chooseSize": "Choisissez votre taille", "sizeError": "Choisissez une taille avant d’ajouter l’article.", "oneSize": "Taille unique",
     "less": "Diminuer la quantité", "more": "Augmenter la quantité", "add": "Ajouter au panier", "added": "{{name}} est dans votre panier.", "seeCart": "Voir le panier", "noPay": "Vous ne payez rien en ligne. La boutique confirme votre précommande sur WhatsApp.", "related": "Dans la même catégorie",
-    "goneTitle": "Cet article n’est plus proposé", "goneText": "Il a peut-être été retiré du catalogue. D’autres pièces vous attendent.", "share": "Partager"
+    "goneTitle": "Cet article n’est plus proposé", "goneText": "Il a peut-être été retiré du catalogue. D’autres pièces vous attendent.", "share": "Partager", "signup": "Créez votre compte pour précommander. Votre article vous attend dans le panier."
   },
   "cart": { "theShop": "la boutique", "sendHintAuto": "La boutique la reçoit ici et sur WhatsApp, sans rien d’autre à faire.", "ready": "Tout sera disponible vers le {{date}}, selon l’estimation de la boutique.", "tooEarly": "Vos articles ne seront pas encore prêts. Choisissez une date à partir du {{date}}.",
     "title": "Votre panier", "emptyTitle": "Votre panier est vide", "emptyText": "Ajoutez un article depuis le catalogue pour préparer votre précommande.", "unavailable": "Cet article n’est plus disponible. Retirez-le pour continuer.", "sizeIssue": "Cette taille n’est plus proposée. Retirez l’article, puis choisissez une autre taille.",

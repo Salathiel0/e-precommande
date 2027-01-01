@@ -27,6 +27,8 @@ function pageFiles(page: string) {
   visit(`src/pages/${page}.tsx`)
   return [...seen]
 }
+/** Pages qui existent sur le site : une autre adresse reçoit la page « introuvable » avec le statut 404. */
+const KNOWN = /^\/(catalogue|favoris|connexion|inscription|mot-de-passe-oublie|panier|mentions-legales|confidentialite|nouveau-mot-de-passe\/[^/]+|article\/[^/]+|precommande\/[^/]+|compte(\/(avis|notifications|profil|precommandes\/[^/]+))?|admin(\/.*)?)?\/?$/
 const PAGES: [RegExp, string][] = [[/^\/$/, 'Home'], [/^\/catalogue\/?$/, 'Catalog'], [/^\/article\//, 'ProductPage'], [/^\/panier\/?$/, 'Cart']]
 
 /** Ajoute titre et aperçu (Open Graph) avant l'envoi : WhatsApp n'exécute pas JavaScript. */
@@ -38,7 +40,7 @@ export async function renderPage(url: string): Promise<{ html: string; status: n
   let title = shop.slogan ? `${name} : ${shop.slogan}` : `${name} : vêtements pour femmes en précommande`
   let description = 'Découvrez les vêtements, précommandez en ligne, puis récupérez en boutique ou faites-vous livrer.'
   let image = `${env.PUBLIC_URL}/og.png`
-  let status = 200
+  let status = KNOWN.test(url) ? 200 : 404
   // Données du premier écran, jointes à la page : un aller-retour réseau de moins.
   const boot: Record<string, unknown> = { shop }
   let product: object | null = null

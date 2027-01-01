@@ -1,5 +1,5 @@
 // Notifications téléphone, et consultation des pages déjà vues quand le réseau coupe.
-const SHELL = 'shell-v3', PHOTOS = 'photos-v1', DATA = 'data-v1'
+const SHELL = 'shell-v4', PHOTOS = 'photos-v1', DATA = 'data-v1'
 const MAX_PHOTOS = 150
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
@@ -46,7 +46,7 @@ self.addEventListener('push', (e) => {
   let d = {}
   try { d = e.data.json() } catch { /* message vide */ }
   // silent: false et vibrate : le téléphone sonne et vibre, avec le son de notification choisi par la cliente.
-  e.waitUntil(self.registration.showNotification(d.title || 'Boutique', { body: d.body, tag: d.tag, renotify: !!d.tag, silent: false, vibrate: [200, 100, 200], icon: '/icons/icon-192.png', badge: '/icons/badge-96.png', data: { link: d.link || '/' } }))
+  e.waitUntil(self.registration.showNotification(d.title || 'Boutique', { body: d.body, tag: d.tag, renotify: !!d.tag, silent: false, vibrate: [200, 100, 200], ...(d.image && { image: d.image }), icon: '/icons/icon-192.png', badge: '/icons/badge-96.png', data: { link: d.link || '/' } }))
 })
 self.addEventListener('notificationclick', (e) => {
   e.notification.close()

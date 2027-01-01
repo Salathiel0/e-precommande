@@ -100,27 +100,6 @@ describe('précommandes', () => {
     expect(ok.body.readyOn.slice(0, 10)).toBe(ymd(day(10)))
     await admin.del(`/admin/products/${id}`)
   })
-  it('envoie seul la précommande par l’API de Meta, et garde le lien en cas d’échec', async () => {
-    const calls: { url: string; body: unknown }[] = []
-    let fail = false
-    vi.stubGlobal('fetch', async (url: string, o: { body: unknown }) => { calls.push({ url, body: o.body }); return fail ? Response.json({ error: { message: 'jeton refusé' } }, { status: 401 }) : Response.json({ id: 'photo-1' }) })
-    Object.assign(env, { WHATSAPP_TOKEN: 'jeton', WHATSAPP_PHONE_ID: '42' })
-    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
-    try {
-      await admin.put('/admin/shop', { whatsapp: '+2250100000009' })
-      const c = await client()
-      const ok = await c.post('/account/orders', delivery([{ productId: foulard.id, quantity: 1 }]))
-      expect(ok.body.whatsappSentAt).toBeTruthy()
-      expect(calls.map((x) => x.url.split('/42/')[1])).toEqual(['media', 'messages'])
-      const sent = JSON.parse(String(calls[1].body))
-      expect([sent.to, sent.type, sent.image.id]).toEqual(['2250100000009', 'image', 'photo-1'])
-      expect(sent.image.caption).toContain(ok.body.number)
-      fail = true
-      const ko = await c.post('/account/orders', delivery([{ productId: foulard.id, quantity: 1 }]))
-      expect([ko.status, ko.body.whatsappSentAt]).toEqual([201, null])
-      expect(ko.body.whatsappUrl).toContain('wa.me/2250100000009')
-    } finally { Object.assign(env, { WHATSAPP_TOKEN: '', WHATSAPP_PHONE_ID: '' }); vi.unstubAllGlobals(); quiet.mockRestore() }
-  })
   it('montre le bon sans connexion, sans numéro ni adresse', async () => {
     const c = await client()
     const { body } = await c.post('/account/orders', delivery([{ productId: robe.id, quantity: 1, size: 'M' }], { note: 'Message privé' }))
@@ -134,7 +113,11 @@ describe('précommandes', () => {
     expect(image.headers['content-type']).toBe('image/jpeg')
     const { width, height } = await sharp(image.body).metadata()
     expect([width, height! > 500]).toEqual([1080, true])
-    expect((await request(app).get(`/bon/${'0'.repeat(32)}`)).status).toBe(404)
+    const missing = await request(app).get(`/bon/${'0'.repeat(32)}`)
+    // Lien coupé depuis WhatsApp : une page lisible, pas une réponse technique.
+    expect(missing.status).toBe(404)
+    expect(missing.type).toBe('text/html')
+    expect(missing.text).toContain('Bon introuvable')
   })
   it('exige une adresse en livraison, une date en retrait', async () => {
     const c = await client()
@@ -229,6 +212,42 @@ describe('précommandes', () => {
     expect(text).not.toContain('Robe Été')
     expect(text.split('\n')[1]).toMatch(/\/bon\/[a-f0-9]+$/)
   })
+  it('envoie elle-même le bon en photo, sans lien, quand l’API de Meta est réglée', async () => {
+    await admin.put('/admin/shop', { whatsapp: '+2250100000009' })
+    const c = await client()
+    const order = () => c.post('/account/orders', delivery([{ productId: robe.id, quantity: 1, size: 'M' }]))
+    const calls: { url: string; body: any }[] = []
+    let ok = true
+    const meta = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      calls.push({ url: String(url), body: init!.body })
+      return ok ? Response.json({ id: 'photo-1' }) : Response.json({ error: { message: 'refusé', code: 132001 } }, { status: 400 })
+    })
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      Object.assign(env, { WHATSAPP_TOKEN: 'jeton', WHATSAPP_PHONE_ID: '123' })
+      // Sans modèle approuvé, Meta accepte sans livrer : rien ne part, la cliente garde son bouton.
+      expect((await order()).body.whatsappSentAt).toBeNull()
+      expect(calls).toHaveLength(0)
+
+      env.WHATSAPP_TEMPLATE = 'nouvelle_precommande'
+      const sent = await order()
+      expect(sent.body.whatsappSentAt).toBeTruthy()
+      expect(calls.map((x) => x.url.split('/').pop())).toEqual(['media', 'messages'])
+      const photo = calls[0].body.get('file') as Blob
+      expect([photo.type, photo.size > 1000]).toEqual(['image/jpeg', true])
+      const message = JSON.parse(calls[1].body)
+      expect(message).toMatchObject({ to: '+2250100000009', type: 'template', template: { name: 'nouvelle_precommande' } })
+      expect(message.template.components[0].parameters[0]).toEqual({ type: 'image', image: { id: 'photo-1' } })
+      expect(message.template.components[1].parameters).toHaveLength(4)
+      expect(calls[1].body).not.toContain('/bon/')
+
+      // Meta en panne : la précommande est gardée, et la cliente peut l'envoyer elle-même.
+      ok = false
+      const kept = await order()
+      expect([kept.status, kept.body.whatsappSentAt]).toEqual([201, null])
+      expect(kept.body.whatsappUrl).toContain('wa.me')
+    } finally { Object.assign(env, { WHATSAPP_TOKEN: '', WHATSAPP_PHONE_ID: '', WHATSAPP_TEMPLATE: '' }); meta.mockRestore(); quiet.mockRestore() }
+  })
 })
 
 describe('compte', () => {
@@ -249,7 +268,12 @@ describe('témoignages', () => {
     // Toute cliente inscrite peut écrire, sans précommande terminée ; le compte de la boutique, non.
     expect((await c.get('/account/testimonial')).body).toMatchObject({ allowed: true, reason: null, mine: [] })
     expect((await admin.post('/account/testimonial', review)).body.error.code).toBe('REVIEW_NOT_ALLOWED')
+    const before = (await admin.get('/admin/testimonials/pending')).body.count
     expect((await c.post('/account/testimonial', review)).status).toBe(201)
+    // Le compteur de l'onglet Témoignages augmente, et l'admin est prévenu.
+    expect((await admin.get('/admin/testimonials/pending')).body.count).toBe(before + 1)
+    expect((await c.get('/admin/testimonials/pending')).status).toBe(403)
+    expect((await admin.get('/account/notifications')).body.items[0]).toMatchObject({ type: 'REVIEW', title: 'Nouvel avis à relire', message: 'Test, 5/5' })
     expect((await c.get('/account/testimonial')).body).toMatchObject({ allowed: false, reason: 'PENDING', mine: [{ text: review.text, status: 'EN_ATTENTE' }] })
     expect((await c.post('/account/testimonial', review)).body.error.code).toBe('REVIEW_PENDING')
     expect((await (await client()).get('/account/testimonial')).body.mine).toEqual([])
@@ -264,6 +288,31 @@ describe('témoignages', () => {
     expect(await shown()).toContain(review.text)
     await admin.patch(`/admin/testimonials/${mine.id}`, { status: 'REFUSE' })
     expect(await shown()).not.toContain(review.text)
+  })
+})
+
+describe('messages de la boutique', () => {
+  it('peuvent porter une photo, venue du téléversement de la boutique', async () => {
+    const c = await client()
+    await c.patch('/account/preferences', { prefPromo: true })
+    const image = await upload(admin)
+    const msg = { title: 'Nouvelle collection', message: 'Venez voir nos robes', link: '/catalogue' }
+    expect((await admin.post('/admin/promo', { ...msg, image: 'https://ailleurs.com/x.jpg' })).status).toBe(400)
+    expect((await admin.post('/admin/promo', { ...msg, image: '/uploads/inconnue' })).body.error.code).toBe('IMAGE_MISSING')
+    expect((await admin.post('/admin/promo', { ...msg, image })).status).toBe(200)
+    expect((await c.get('/account/notifications')).body.items[0]).toMatchObject({ type: 'PROMO', title: msg.title, image })
+    expect((await admin.post('/admin/promo', msg)).status).toBe(200)
+    expect((await c.get('/account/notifications')).body.items[0]).toMatchObject({ title: msg.title, image: null })
+  })
+})
+
+describe('pages', () => {
+  it('une adresse inconnue répond 404, une page du site 200', async () => {
+    const built = (await request(app).get('/catalogue')).status !== 503
+    if (!built) return // site pas construit : rien à vérifier
+    for (const url of ['/', '/catalogue', '/panier', '/compte/profil', '/compte/precommandes/PC-2026-0001', '/admin/precommandes', '/precommande/PC-2026-0001'])
+      expect((await request(app).get(url)).status, url).toBe(200)
+    for (const url of ['/nimporte-quoi', '/compte/rien', '/article/absent']) expect((await request(app).get(url)).status, url).toBe(404)
   })
 })
 

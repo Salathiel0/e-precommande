@@ -94,7 +94,7 @@ export const shopSchema = z.object({
   sizeGuide: z.array(z.object({ size: required(20), bust: measure, waist: measure, hips: measure })).max(20),
   siteColor: color, buttonColor: color,
 }).partial()
-export const promoSchema = z.object({ title: required(60), message: required(240), link: nullable(z.string().regex(/^\/(?!\/)[\w\-/?=&%]*$/, 'link')).optional() })
+export const promoSchema = z.object({ title: required(60), message: required(240), link: nullable(z.string().regex(/^\/(?!\/)[\w\-/?=&%]*$/, 'link')).optional(), image: nullable(upload).optional() })
 
 const pushHost = /(^|\.)(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)$/
 export const subscriptionSchema = z.object({

@@ -27,7 +27,7 @@ export type Order = {
   history: { id: number; status: Status; author: string; createdAt: string }[]
   user: { id: number; firstName: string; lastName: string; whatsapp: string; residence: string }
 }
-export type Notif = { id: number; type: string; title: string; message: string; link: string | null; read: boolean; createdAt: string }
+export type Notif = { id: number; type: string; title: string; message: string; link: string | null; image: string | null; read: boolean; createdAt: string }
 export type Paged<T> = { items: T[]; total: number; page: number; pages: number }
 export type ReviewState = { allowed: boolean; reason: 'PENDING' | null; mine: { id: number; text: string; rating: number; status: Testimonial['status']; createdAt: string }[] }
 export type Testimonial = { id: number; firstName: string; text: string; rating: number; status: 'EN_ATTENTE' | 'PUBLIE' | 'REFUSE'; createdAt: string }

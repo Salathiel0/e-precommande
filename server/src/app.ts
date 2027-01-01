@@ -12,7 +12,7 @@ import { accountRouter } from './routes/account'
 import { adminRouter } from './routes/admin'
 import { publicRouter } from './routes/public'
 import { manifest, renderPage, sitemap } from './services/pages'
-import { findReceipt, receiptImage, receiptPage } from './services/receipt'
+import { findReceipt, receiptImage, receiptMissing, receiptPage } from './services/receipt'
 
 export function createApp() {
   const app = express()
@@ -49,8 +49,10 @@ export function createApp() {
   // Bon de précommande : page et image ouvertes depuis WhatsApp, sans connexion.
   app.get('/bon/:token', receiptLimiter, async (q, res) => {
     const [, token, jpg] = String(q.params.token).match(/^([a-f0-9]{32})(\.jpg)?$/) ?? []
-    const order = await findReceipt(token ?? '')
     res.set({ 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'private, max-age=60', 'Referrer-Policy': 'no-referrer' })
+    // Lien coupé ou mal copié depuis WhatsApp : une page lisible, pas une réponse technique.
+    const order = await findReceipt(token ?? '').catch(() => null)
+    if (!order) { res.status(404).type('html').send(receiptMissing()); return }
     if (jpg) res.type('jpeg').send(await receiptImage(order))
     else res.type('html').send(await receiptPage(order))
   })

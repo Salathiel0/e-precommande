@@ -6,7 +6,7 @@
   "home": {
     "giveReview": "Leave a review",
     "title": "Pick your next outfit off the rail", "lead": "Choose online, pre-order in a few minutes, then collect your outfit or have it delivered.",
-    "rail": "Featured pieces", "pick": "Bring to the front: {{name}}", "see": "View this piece", "register": "Create an account", "login": "Sign in", "guest": "Continue as a guest", "browse": "Browse the catalogue", "pause": "Pause the slideshow", "play": "Play the slideshow", "railHint": "Swipe to change piece",
+    "rail": "Featured pieces", "pick": "Bring to the front: {{name}}", "see": "View this piece", "register": "Create an account", "login": "Sign in", "guest": "Browse without an account", "browse": "Browse the catalogue", "pause": "Pause the slideshow", "play": "Play the slideshow", "railHint": "Swipe to change piece",
     "emptyTitle": "The rail is still empty", "emptyText": "The first pieces are coming soon. Message the shop to be told when they arrive.",
     "categories": "Where to start?", "items_one": "{{count}} item", "items_other": "{{count}} items", "new": "Just in", "allNew": "See the whole catalogue",
     "how": "Three steps, no online payment", "step1": "Choose", "step1Text": "Browse the catalogue and add your sizes to the cart. You don’t need an account to look around.",
@@ -24,7 +24,7 @@
   "product": { "recent": "Recently viewed", "ready": "Available around {{date}} if you pre-order today.", "ask": "Ask a question on WhatsApp", "question": "Hello, I have a question about “{{name}}”: {{url}}", "questionSize": "Hello, I have a question about “{{name}}” in size {{size}}: {{url}}",
     "photo": "{{name}}, photo {{n}}", "showPhoto": "Show photo {{n}}", "zoom": "Enlarge photo", "zoomHint": "Tap the photo to zoom", "chooseSize": "Choose your size", "sizeError": "Choose a size before adding this item.", "oneSize": "One size",
     "less": "Decrease quantity", "more": "Increase quantity", "add": "Add to cart", "added": "{{name}} is in your cart.", "seeCart": "View cart", "noPay": "You pay nothing online. The shop confirms your pre-order on WhatsApp.", "related": "In the same category",
-    "goneTitle": "This item is no longer available", "goneText": "It may have been removed from the catalogue. There are other pieces to discover.", "share": "Share"
+    "goneTitle": "This item is no longer available", "goneText": "It may have been removed from the catalogue. There are other pieces to discover.", "share": "Share", "signup": "Create your account to pre-order. Your item is waiting in your cart."
   },
   "cart": { "theShop": "the shop", "sendHintAuto": "The shop receives it here and on WhatsApp, nothing else to do.", "ready": "Everything should be available around {{date}}, according to the shop.", "tooEarly": "Your items will not be ready yet. Choose a date from {{date}}.",
     "title": "Your cart", "emptyTitle": "Your cart is empty", "emptyText": "Add an item from the catalogue to prepare your pre-order.", "unavailable": "This item is no longer available. Remove it to continue.", "sizeIssue": "This size is no longer offered. Remove the item, then choose another size.",

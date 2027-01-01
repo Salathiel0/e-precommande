@@ -11,7 +11,7 @@ import { Quantity } from '@/components/Quantity'
 import { SizeGuide } from '@/components/SizeGuide'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/overlay'
-import { useShop, useTitle } from '@/hooks/data'
+import { useAuth, useShop, useTitle } from '@/hooks/data'
 import { api, ApiError, initial } from '@/lib/api'
 import { cart } from '@/lib/cart'
 import { flyToCart } from '@/lib/fly'
@@ -45,11 +45,14 @@ function Detail({ product: p, related }: Data) {
   const [missing, setMissing] = useState(false)
   const sizeBox = useRef<HTMLFieldSetElement>(null)
   const shop = useShop()
+  const { user } = useAuth()
   const url = `${location.origin}/article/${p.slug}`
   const question = t(size ? 'product.questionSize' : 'product.question', { name: p.name, size, url })
   const add = () => {
     if (p.sizes.length && !size) { setMissing(true); sizeBox.current?.querySelector('input')?.focus(); return }
     cart.add({ productId: p.id, size, quantity: qty })
+    // Sans compte, pas de précommande : l'article attend dans le panier pendant l'inscription.
+    if (!user) { toast(t('product.signup')); void go('/inscription?retour=/panier'); return }
     flyToCart(gallery.current?.querySelector('img') ?? null)
     toast.success(t('product.added', { name: p.name }), { action: { label: t('product.seeCart'), onClick: () => go('/panier') } })
   }

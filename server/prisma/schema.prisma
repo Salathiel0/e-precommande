@@ -143,6 +143,7 @@ model Notification {
   title     String
   message   String
   link      String?
+  image     String? // photo jointe à un message de la boutique
   read      Boolean  @default(false)
   createdAt DateTime @default(now())
 

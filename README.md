@@ -27,11 +27,33 @@ Sans numéro WhatsApp, les précommandes arrivent bien dans l'espace admin, mais
 ## Envoi des précommandes sur WhatsApp
 
 1. La cliente appuie sur « Envoyer la précommande » : elle est enregistrée et apparaît tout de suite dans l’espace boutique.
-2. WhatsApp s’ouvre dans la conversation de la boutique, message complet déjà écrit. La cliente appuie sur Envoyer.
+2. WhatsApp s’ouvre dans la conversation de la boutique, message court déjà écrit. La cliente appuie sur Envoyer.
 3. Le message contient le lien du bon (`/bon/…`), une page et une image avec les photos des articles. Ce lien est secret et ne montre ni numéro, ni adresse, ni message. WhatsApp n’affiche l’aperçu en image que si le site est en ligne et `PUBLIC_URL` juste.
 4. Quand la boutique change le statut, le bouton WhatsApp de la fiche prépare le message correspondant pour la cliente.
 
-**Envoi sans aucun geste (facultatif).** Il demande l’API WhatsApp Business de Meta, qui peut être payante. Remplissez `WHATSAPP_TOKEN` et `WHATSAPP_PHONE_ID` dans `.env`, puis redémarrez. Sans modèle approuvé (`WHATSAPP_TEMPLATE`), Meta n’accepte le message que si la boutique a écrit au numéro de l’API dans les dernières 24 heures. Si l’envoi échoue, la cliente garde le bouton WhatsApp.
+### Envoi automatique du bon en photo (facultatif)
+
+Le site envoie lui-même la photo du bon sur le WhatsApp de la boutique, sans lien et sans geste de la cliente. Il faut l’API WhatsApp Business de Meta, qui peut être payante, et un numéro d’envoi différent de celui de la boutique.
+
+1. Sur [developers.facebook.com/apps](https://developers.facebook.com/apps), créez une application avec le cas d’usage « Connect with customers through WhatsApp ».
+2. Dans **API Setup**, prenez le numéro de test ou ajoutez votre numéro d’envoi. Copiez son **Phone number ID** (pas le numéro lui-même) dans `WHATSAPP_PHONE_ID`. Avec le numéro de test, ajoutez aussi le WhatsApp de la boutique dans le champ **To**.
+3. Dans [Business Settings](https://business.facebook.com/latest/settings), **System users** : créez un utilisateur, donnez-lui l’application et le compte WhatsApp, puis **Generate token** avec `business_management`, `whatsapp_business_messaging` et `whatsapp_business_management`. Copiez le jeton dans `WHATSAPP_TOKEN`. S’il a une date de fin, notez-la : l’envoi s’arrête ce jour-là. Le jeton de la page API Setup expire vite, il ne sert qu’à un essai.
+4. Depuis le WhatsApp de la boutique, écrivez « Bonjour » au numéro d’envoi, puis lancez `npm run whatsapp:test` : le dernier bon arrive en photo.
+5. Dans WhatsApp Manager, créez un modèle : nom `nouvelle_precommande`, catégorie **Utility**, langue **French**, en-tête **Image**, et ce texte :
+
+   ```
+   Nouvelle précommande {{1}}.
+   Cliente : {{2}}
+   Mode : {{3}}
+   Total : {{4}}. Le bon est en photo.
+   ```
+
+   Exemples à donner : `PC-2027-0001` ; `Awa Koné, +2250700000000` ; `Retrait samedi 9 janvier à 10:30` ; `33 000 FCFA`.
+6. Une fois le modèle approuvé, écrivez `nouvelle_precommande` dans `WHATSAPP_TEMPLATE`, redémarrez le site et relancez `npm run whatsapp:test`.
+
+Chez Render, ces valeurs se mettent dans **Environment**, pas dans `.env`.
+
+Tant que l’une des trois valeurs manque, le site garde l’envoi par la cliente. Le modèle est obligatoire : sans lui, Meta ne livre que si la boutique a écrit au numéro d’envoi dans les dernières 24 heures. Si Meta refuse un envoi, la cliente retrouve le bouton WhatsApp. Si Meta l’accepte puis ne le livre pas, le site ne le sait pas : l’espace boutique reste la référence.
 
 
 Deux réglages facultatifs rassurent les clientes :

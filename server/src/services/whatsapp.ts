@@ -1,4 +1,4 @@
-import { formatDay, formatPickup, formatTime } from '../lib/dates'
+import { formatPickup } from '../lib/dates'
 import { env } from '../lib/env'
 import { formatFcfa } from '../lib/text'
 import { receiptUrl } from './receipt'
@@ -12,12 +12,14 @@ type ShopForMessage = { name: string | null; address: string | null; whatsapp: s
 
 const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
+const whenText = (o: OrderForMessage) => (o.mode === 'RETRAIT' ? (o.pickupAt ? `Retrait ${formatPickup(o.pickupAt)}` : 'Retrait en boutique') : 'Livraison')
+
 /**
  * Message court : le lien du bon d'abord, que WhatsApp affiche en grand avec sa photo (aperçu Open Graph).
  * Le bon contient tout le détail (cliente, articles, tailles, total) : inutile de le répéter en texte.
  */
 export function orderMessage(o: OrderForMessage, shop: ShopForMessage) {
-  const when = o.mode === 'RETRAIT' ? (o.pickupAt ? `Retrait ${formatDay(o.pickupAt)} à ${formatTime(o.pickupAt)}` : 'Retrait en boutique') : 'Livraison'
+  const when = whenText(o)
   return [
     `Bonjour${shop.name ? ` ${shop.name}` : ''}, voici ma précommande *${o.number}* :`,
     receiptUrl(o.token),
@@ -39,11 +41,15 @@ async function call(path: string, body: FormData | object) {
     method: 'POST', body: form ? body : JSON.stringify(body), signal: AbortSignal.timeout(6000),
     headers: { Authorization: `Bearer ${env.WHATSAPP_TOKEN}`, ...(!form && { 'Content-Type': 'application/json' }) },
   })
-  const data = (await r.json().catch(() => ({}))) as { id?: string; error?: { message?: string } }
-  if (!r.ok || data.error) throw new Error(data.error?.message ?? `HTTP ${r.status}`)
+  const data = (await r.json().catch(() => ({}))) as { id?: string; error?: { message?: string; code?: number } }
+  if (!r.ok || data.error) throw new Error(`${data.error?.message ?? 'réponse illisible'} (code ${data.error?.code ?? r.status})`)
   return data
 }
-/** Le bon part en photo, le message en légende. Avec un modèle approuvé par Meta, l'envoi marche à toute heure. */
+/**
+ * Le bon part en photo, sans lien. Avec un modèle approuvé par Meta, l'envoi marche à toute heure.
+ * Sans modèle, Meta répond « accepté » mais ne livre que si la boutique a écrit à ce numéro depuis moins de 24 h :
+ * ce cas ne sert qu'à l'essai (`npm run whatsapp:test`), voir `env.whatsappAuto`.
+ */
 export async function sendToShop(o: OrderForMessage, shop: ShopForMessage, image: Buffer) {
   if (!shop.whatsapp) throw new Error('Numéro WhatsApp de la boutique manquant')
   const form = new FormData()
@@ -51,10 +57,11 @@ export async function sendToShop(o: OrderForMessage, shop: ShopForMessage, image
   form.append('type', 'image/jpeg')
   form.append('file', new Blob([new Uint8Array(image)], { type: 'image/jpeg' }), `${o.number}.jpg`)
   const { id } = await call('media', form)
-  const when = o.mode === 'RETRAIT' ? `Retrait ${o.pickupAt ? formatPickup(o.pickupAt) : ''}` : 'Livraison'
+  const who = `${o.user.firstName} ${o.user.lastName}, ${o.user.whatsapp}`, when = whenText(o), total = formatFcfa(o.total)
   await call('messages', {
-    messaging_product: 'whatsapp', recipient_type: 'individual', to: shop.whatsapp.replace(/\D/g, ''),
-    // Envoi automatique : le bon part en photo, avec le message court en légende.
+    messaging_product: 'whatsapp', recipient_type: 'individual',
+    // Le « + » est gardé : sans lui, Meta ajoute l'indicatif du numéro d'envoi et se trompe de destinataire.
+    to: shop.whatsapp,
     ...(env.WHATSAPP_TEMPLATE
       ? {
           type: 'template',
@@ -62,10 +69,10 @@ export async function sendToShop(o: OrderForMessage, shop: ShopForMessage, image
             name: env.WHATSAPP_TEMPLATE, language: { code: env.WHATSAPP_TEMPLATE_LANG },
             components: [
               { type: 'header', parameters: [{ type: 'image', image: { id } }] },
-              { type: 'body', parameters: [o.number, `${o.user.firstName} ${o.user.lastName}, ${o.user.whatsapp}`, when, formatFcfa(o.total)].map((v) => ({ type: 'text', text: cut(v, 200) })) },
+              { type: 'body', parameters: [o.number, who, when, total].map((v) => ({ type: 'text', text: cut(v, 200) })) },
             ],
           },
         }
-      : { type: 'image', image: { id, caption: cut(orderMessage(o, shop), CAPTION) } }),
+      : { type: 'image', image: { id, caption: cut(`Nouvelle précommande ${o.number}\n${who}\n${when}\nTotal : ${total}`, CAPTION) } }),
   })
 }

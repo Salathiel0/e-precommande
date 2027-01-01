@@ -6,7 +6,7 @@
   "home": {
     "giveReview": "Dar mi opinión",
     "title": "Descuelga tu próximo look", "lead": "Elige en línea, reserva en unos minutos y luego recoge tu prenda o recíbela en casa.",
-    "rail": "Prendas destacadas", "pick": "Poner delante: {{name}}", "see": "Ver la prenda", "register": "Crear una cuenta", "login": "Iniciar sesión", "guest": "Continuar como invitada", "browse": "Ver el catálogo", "pause": "Detener el desfile", "play": "Reanudar el desfile", "railHint": "Desliza para cambiar de prenda",
+    "rail": "Prendas destacadas", "pick": "Poner delante: {{name}}", "see": "Ver la prenda", "register": "Crear una cuenta", "login": "Iniciar sesión", "guest": "Mirar sin cuenta", "browse": "Ver el catálogo", "pause": "Detener el desfile", "play": "Reanudar el desfile", "railHint": "Desliza para cambiar de prenda",
     "emptyTitle": "El perchero aún está vacío", "emptyText": "Las primeras prendas llegan pronto. Escribe a la tienda para que te avise.",
     "categories": "¿Por dónde empezar?", "items_one": "{{count}} artículo", "items_other": "{{count}} artículos", "new": "Recién llegados", "allNew": "Ver todo el catálogo",
     "how": "Tres pasos, sin pagar en línea", "step1": "Elige", "step1Text": "Recorre el catálogo y añade tus tallas a la cesta. No necesitas cuenta para mirar.",
@@ -24,7 +24,7 @@
   "product": { "recent": "Vistos recientemente", "ready": "Disponible hacia el {{date}} si reservas hoy.", "ask": "Hacer una pregunta por WhatsApp", "question": "Hola, tengo una pregunta sobre «{{name}}»: {{url}}", "questionSize": "Hola, tengo una pregunta sobre «{{name}}» en talla {{size}}: {{url}}",
     "photo": "{{name}}, foto {{n}}", "showPhoto": "Ver la foto {{n}}", "zoom": "Ampliar la foto", "zoomHint": "Toca la foto para ampliar", "chooseSize": "Elige tu talla", "sizeError": "Elige una talla antes de añadir el artículo.", "oneSize": "Talla única",
     "less": "Reducir la cantidad", "more": "Aumentar la cantidad", "add": "Añadir a la cesta", "added": "{{name}} está en tu cesta.", "seeCart": "Ver la cesta", "noPay": "No pagas nada en línea. La tienda confirma tu reserva por WhatsApp.", "related": "En la misma categoría",
-    "goneTitle": "Este artículo ya no está disponible", "goneText": "Puede que se haya retirado del catálogo. Hay otras prendas por descubrir.", "share": "Compartir"
+    "goneTitle": "Este artículo ya no está disponible", "goneText": "Puede que se haya retirado del catálogo. Hay otras prendas por descubrir.", "share": "Compartir", "signup": "Cree su cuenta para reservar. Su artículo le espera en la cesta."
   },
   "cart": { "theShop": "la tienda", "sendHintAuto": "La tienda la recibe aquí y por WhatsApp, sin nada más que hacer.", "ready": "Todo estará disponible hacia el {{date}}, según la tienda.", "tooEarly": "Tus artículos aún no estarán listos. Elige una fecha a partir del {{date}}.",
     "title": "Tu cesta", "emptyTitle": "Tu cesta está vacía", "emptyText": "Añade un artículo del catálogo para preparar tu reserva.", "unavailable": "Este artículo ya no está disponible. Quítalo para continuar.", "sizeIssue": "Esta talla ya no se ofrece. Quita el artículo y elige otra talla.",
